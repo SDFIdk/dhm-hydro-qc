@@ -301,12 +301,12 @@ def execute_pipeline(feature_source):
 
 # Main execution block
 if __name__ == "__main__":
-    havstignings_features = feature_reader(DHMLINJE_FILE)
-    med_dtm = feature_sampler(DTM_FILE, havstignings_features, "dtm_values")
-    med_searise = feature_sampler(SIMSEARISE_FILE, med_dtm, "searise_values")
-    med_resulterende_z = resulting_z_setter(med_searise)
-    med_nye_havkoter = ny_havkote_beregner(med_resulterende_z)
-    med_konsekvenser = konsekvens_beregner(med_nye_havkoter, DTM_FILE, SIMSEARISE_FILE)
-    x = feature_writer(OUTPUT_CONSEQUENCE_FILE, med_konsekvenser)
-    y = feature_flooded_area_writer(OUTPUT_AREA_FILE, x)
-    execute_pipeline(y)
+    pipeline = feature_reader(DHMLINJE_FILE)
+    pipeline = feature_sampler(DTM_FILE, pipeline, "dtm_values")
+    pipeline = feature_sampler(SIMSEARISE_FILE, pipeline, "searise_values")
+    pipeline = resulting_z_setter(pipeline)
+    pipeline = ny_havkote_beregner(pipeline)
+    pipeline = konsekvens_beregner(pipeline, DTM_FILE, SIMSEARISE_FILE)
+    pipeline = feature_writer(OUTPUT_CONSEQUENCE_FILE, pipeline)
+    pipeline = feature_flooded_area_writer(OUTPUT_AREA_FILE, pipeline)
+    execute_pipeline(pipeline)
