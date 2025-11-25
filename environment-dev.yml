@@ -1,0 +1,35 @@
+name: dhm-hydro-qc-dev
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13
+  - pip
+  # Core dependencies
+  - numpy
+  - fiona
+  - rasterio
+  - tqdm
+
+  # Development dependencies
+  - pytest
+  - pytest-cov
+  - pytest-xdist
+  - black
+  - ruff
+  - mypy
+  - pre-commit
+  - ipdb
+
+  # Documentation
+  - sphinx
+  - sphinx_rtd_theme
+  - sphinx-autobuild
+
+  # Jupyter
+  - jupyterlab
+  - ipykernel
+  - notebook
+
+  # Additional dev tools
+  - pip:
+    - -e .[dev]

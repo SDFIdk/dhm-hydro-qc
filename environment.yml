@@ -1,0 +1,15 @@
+name: dhm-hydro-qc
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13
+  - pip
+  # Core dependencies
+  - numpy
+  - fiona
+  - rasterio
+  - tqdm
+
+  # Install package
+  - pip:
+    - -e .
