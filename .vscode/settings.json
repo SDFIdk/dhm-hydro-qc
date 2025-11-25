@@ -18,13 +18,6 @@
   // Linting with Ruff
   "ruff.enable": true,
 
-  // Type checking with mypy
-  "python.linting.enabled": true,
-  "python.linting.mypyEnabled": true,
-  "python.linting.mypyArgs": [
-    "--config-file=${workspaceFolder}/pyproject.toml"
-  ],
-
   // Testing
   "python.testing.pytestEnabled": true,
   "python.testing.unittestEnabled": false,
@@ -33,7 +26,7 @@
   ],
 
   // Editor settings
-  "editor.rulers": [88],
+  "editor.rulers": [120],
   "files.trimTrailingWhitespace": true,
   "files.insertFinalNewline": true,
 
