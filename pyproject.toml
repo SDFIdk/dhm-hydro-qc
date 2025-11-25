@@ -7,7 +7,7 @@ name = "dhm-hydro-qc"
 version = "0.1.0"
 description = "DHM Hydro Quality Control tools"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.12,<3.13"
 license = {text = "GPL-2.0"}
 authors = [
     {name = "Asger Skovbo Petersen", email = "asger@septima.dk"}
@@ -16,13 +16,13 @@ classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.12",
 ]
 dependencies = [
-    "numpy>=1.20",
-    "fiona>=1.9",
-    "rasterio>=1.3",
-    "tqdm>=4.60",
+    "numpy>=1.26.0,<2.0.0",
+    "fiona>=1.10.0,<1.11.0",
+    "rasterio>=1.4.0,<1.5.0",
+    "tqdm>=4.67.0,<4.68.0",
 ]
 
 [project.optional-dependencies]
@@ -65,12 +65,12 @@ addopts = [
 
 [tool.black]
 line-length = 88
-target-version = ["py313"]
+target-version = ["py312"]
 include = '\.pyi?$'
 
 [tool.ruff]
 line-length = 88
-target-version = "py313"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = [
@@ -88,7 +88,7 @@ ignore = []
 "__init__.py" = ["F401"]
 
 [tool.mypy]
-python_version = "3.13"
+python_version = "3.12"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true

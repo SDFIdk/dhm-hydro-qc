@@ -2,13 +2,13 @@ name: dhm-hydro-qc-dev
 channels:
   - conda-forge
 dependencies:
-  - python=3.13
+  - python=3.12
   - pip
   # Core dependencies
-  - numpy
-  - fiona
-  - rasterio
-  - tqdm
+  - numpy>=1.26.0,<2.0.0
+  - fiona>=1.10.0,<1.11.0
+  - rasterio>=1.4.0,<1.5.0
+  - tqdm>=4.67.0,<4.68.0
 
   # Development dependencies
   - pytest
