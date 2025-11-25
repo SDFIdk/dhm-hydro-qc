@@ -19,6 +19,7 @@ dependencies:
   - mypy
   - pre-commit
   - ipdb
+  - types-tqdm
 
   # Documentation
   - sphinx
