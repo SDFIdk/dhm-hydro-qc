@@ -29,7 +29,7 @@ lint:
 	mypy src
 
 format:
-	black src tests scripts notebooks
+	ruff format src tests scripts notebooks
 	ruff check --fix src tests
 
 clean:

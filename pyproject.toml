@@ -30,7 +30,6 @@ dev = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "pytest-xdist>=3.0",
-    "black>=23.0",
     "ruff>=0.1.0",
     "mypy>=1.0",
     "pre-commit>=3.0",
@@ -64,14 +63,13 @@ addopts = [
     "--cov-report=html",
 ]
 
-[tool.black]
-line-length = 120
-target-version = ["py312"]
-include = '\.pyi?$'
-
 [tool.ruff]
 line-length = 120
 target-version = "py312"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
 
 [tool.ruff.lint]
 select = [
