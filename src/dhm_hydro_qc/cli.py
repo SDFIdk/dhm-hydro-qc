@@ -2,11 +2,12 @@
 
 import click
 
+from dhm_hydro_qc import __version__
 from dhm_hydro_qc.pipeline import dhmhestesko_pipeline, dhmlinje_pipeline, execute_pipeline
 
 
 @click.group()
-@click.version_option(version="0.1.0")
+@click.version_option(version=__version__)
 def cli() -> None:
     """DHM Hydro QC - Process hydro features with sea level changes.
 

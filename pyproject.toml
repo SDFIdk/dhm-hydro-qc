@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dhm-hydro-qc"
-version = "0.1.0"
+dynamic = ["version"]
 description = "DHM Hydro Quality Control tools"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -52,6 +52,9 @@ dhm-hydro-qc = "dhm_hydro_qc.cli:cli"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.dynamic]
+version = {attr = "dhm_hydro_qc.__version__"}
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
