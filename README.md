@@ -1,10 +1,12 @@
 # DHM Hydro QC
 
-QC of Danish DHM hydro adjustment objects (DHMTilpasninger).
+QC of Danish DHM hydro adjustment objects (DHMTilpasninger). This tool processes DHM linje and hestesko (horseshoe) features by calculating consequences of sea level changes with integrated progress tracking.
 
 ## Installation
 
-### Using Micromamba (Recommended)
+### Using Micromamba/Mamba/Conda/Miniconda (Recommended)
+
+If you are using `conda` or `miniconda` this recipe will work as well when replacing `micromamba` for either `conda` or `miniconda`.
 
 1. **Install micromamba** (if not already installed):
    ```bash
@@ -42,6 +44,83 @@ make install
 
 # For developers
 make install-dev
+```
+
+## Usage
+
+After installation and environment activation, the `dhm-hydro-qc` command-line tool is available.
+
+### Commands
+
+The tool provides two main commands for processing different DHM feature types:
+
+#### Process DHMLinje Features
+
+```bash
+dhm-hydro-qc dhmlinje <dhmlinje-file> <dtm-file> <simsearise-file> <output> <output-flooded-areas>
+```
+
+**Example:**
+```bash
+dhm-hydro-qc dhmlinje \
+    input_linje.fgb \
+    dtm.tif \
+    searise.tif \
+    output_linje.fgb \
+    flooded_areas_linje.fgb
+```
+
+#### Process DHMHestesko (Horseshoe) Features
+
+```bash
+dhm-hydro-qc dhmhestesko <dhmhestesko-file> <dtm-file> <simsearise-file> <output> <output-flooded-areas>
+```
+
+**Example:**
+```bash
+dhm-hydro-qc dhmhestesko \
+    input_hestesko.fgb \
+    dtm.tif \
+    searise.tif \
+    output_hestesko.fgb \
+    flooded_areas_hestesko.fgb
+```
+
+You can also customize the sampling distance for horseshoe profiles:
+
+```bash
+dhm-hydro-qc dhmhestesko \
+    input_hestesko.fgb \
+    dtm.tif \
+    searise.tif \
+    output_hestesko.fgb \
+    flooded_areas_hestesko.fgb \
+    --max-profile-sample-dist 1.0
+```
+
+### Arguments
+
+- **dhmlinje-file / dhmhestesko-file**: Input vector file (e.g., FlatGeobuf)
+- **dtm-file**: Digital Terrain Model (DTM) raster file. Must have at least same bbox as input vector.
+- **simsearise-file**: Simulated sea level rise raster file. Must have at least same bbox as input vector.
+- **output**: Output file for processed features. For now always FlatGeobuf
+- **output-flooded-areas**: Output file for flooded area geometries. For now always FlatGeobuf
+
+### Options
+
+- `--max-profile-sample-dist FLOAT`: Maximum distance between samples along the horseshoe profile (default: 0.2) - *dhmhestesko only*
+- `--version`: Show the version and exit
+- `--help`: Show help message and exit
+
+### Getting Help
+
+```bash
+# General help
+dhm-hydro-qc --help
+
+# Help for specific commands
+dhm-hydro-qc dhmlinje --help
+dhm-hydro-qc dhmhestesko --help
 ```
 
 ## Development
@@ -87,17 +166,29 @@ dhm-hydro-qc/
 ├── src/
 │   └── dhm_hydro_qc/         # Main package code
 │       ├── __init__.py
+│       ├── cli.py            # Command-line interface
+│       ├── geometry.py       # Geometry processing functions
+│       ├── io.py             # Input/output operations
+│       ├── pipeline.py       # Pipeline orchestration
+│       ├── processing.py     # Core processing logic
 │       └── py.typed          # PEP 561 marker for type hints
 ├── tests/                     # Test files
+│   ├── conftest.py
+│   ├── test_geometry.py
+│   ├── test_io.py
+│   ├── test_pipeline.py
+│   └── test_processing.py
 ├── docs/                      # Documentation
 ├── notebooks/                 # Jupyter notebooks for analysis
 ├── scripts/                   # Utility scripts
+│   └── example_script.py
+├── .gitignore                # Git ignore rules
+├── .pre-commit-config.yaml   # Pre-commit hooks
 ├── environment.yml            # Conda environment (production)
 ├── environment-dev.yml        # Conda environment (development)
 ├── pyproject.toml            # Project configuration
-├── .pre-commit-config.yaml   # Pre-commit hooks
-├── .gitignore                # Git ignore rules
-└── Makefile                  # Convenience commands
+├── Makefile                  # Convenience commands
+└── LICENSE                   # License file
 ```
 
 ## License
