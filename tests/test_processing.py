@@ -47,7 +47,7 @@ class TestResultingZSetter:
         """Test resulting_z_setter with kotested='objekt'."""
         feature = {
             "type": "Feature",
-            "geometry": {"type": "LineString", "coordinates": [[701000.0, 6152000.0, 1.0], [701100.0, 6152100.0, 2.0]]},
+            "geometry": {"type": "LineString", "coordinates": [[701000.0, 6152000.0, 3.0], [701100.0, 6152100.0, 7.0]]},
             "properties": {"kotested": "objekt"},
         }
         schema = {"geometry": "LineString", "properties": {"kotested": "str"}}
@@ -55,6 +55,7 @@ class TestResultingZSetter:
         result = list(resulting_z_setter(features))
         assert len(result) == 1
         assert "resulting_z" in result[0]
+        np.testing.assert_array_equal(result[0]["resulting_z"], [3.0, 7.0])
 
     def test_invalid_kotested(self):
         """Test that invalid kotested value raises an error."""

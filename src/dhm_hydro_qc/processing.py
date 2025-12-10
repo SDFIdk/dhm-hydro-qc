@@ -25,7 +25,8 @@ def resulting_z_setter(feature_source: FeatureIterator, attach_as: str = "result
                     raise ValueError(f"Feature has kotested='kote' but 'kote' property is None for feature {feature}.")
                 resulting_z = np.full(len(feature["geometry"]["coordinates"]), kote)
             elif kotested == "objekt":
-                resulting_z = np.array(list(feature["geometry"]["coordinates"]))
+                # Extract Z values from geometry coordinates
+                resulting_z = np.array([coord[2] for coord in feature["geometry"]["coordinates"]])
             else:  # error
                 raise ValueError(f"Unknown kotested value: {kotested}")
 
