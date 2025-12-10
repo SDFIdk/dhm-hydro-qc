@@ -23,6 +23,7 @@ dependencies = [
     "fiona>=1.10.0,<1.11.0",
     "rasterio>=1.4.0,<1.5.0",
     "tqdm>=4.67.0,<4.68.0",
+    "click>=8.0.0,<9.0.0",
 ]
 
 [project.optional-dependencies]
@@ -45,6 +46,9 @@ docs = [
 [project.urls]
 Homepage = "https://github.com/Septima/dhm-hydro-qc"
 Repository = "https://github.com/Septima/dhm-hydro-qc"
+
+[project.scripts]
+dhm-hydro-qc = "dhm_hydro_qc.cli:cli"
 
 [tool.setuptools.packages.find]
 where = ["src"]
