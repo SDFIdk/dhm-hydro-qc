@@ -7,19 +7,24 @@ import rasterio
 from affine import Affine
 from rasterio.crs import CRS
 
-from dhm_hydro_qc.pipeline import (
-    execute_pipeline,
+from dhm_hydro_qc import dhmlinje_pipeline
+from dhm_hydro_qc.geometry import (
+    get_raster_aligned_bbox,
+    get_raster_in_bbox,
+    horseshoe_exploder,
+    vectorize_raster,
+)
+from dhm_hydro_qc.io import (
     feature_flooded_area_writer,
     feature_reader,
     feature_sampler,
     feature_writer,
-    get_raster_aligned_bbox,
-    get_raster_in_bbox,
-    horseshoe_exploder,
+)
+from dhm_hydro_qc.pipeline import execute_pipeline
+from dhm_hydro_qc.processing import (
     konsekvens_beregner,
     ny_havkote_beregner,
     resulting_z_setter,
-    vectorize_raster,
 )
 
 
@@ -66,7 +71,10 @@ def temp_vector_file(tmp_path):
     features = [
         {
             "type": "Feature",
-            "geometry": {"type": "LineString", "coordinates": [(701000.0, 6152000.0, 1.0), (701100.0, 6152100.0, 2.0)]},
+            "geometry": {
+                "type": "LineString",
+                "coordinates": [(700_010.0, 6_150_050.0, 1.0), (700_090.0, 6_150_050.0, 2.0)],
+            },
             "properties": {"id": 1, "kotested": "dhm", "kote": None},
         },
         {
@@ -93,7 +101,7 @@ def temp_dtm_file(tmp_path):
     data[:, 4:6] = 3.0
     data[:, 6:10] = 1.0
 
-    # Use UTM coordinates matching the test area: around 701000, 6152000
+    # Use UTM coordinates matching the test area: 700000, 6150000, 701000, 6150100
     transform = Affine.translation(700000.0, 6150100.0) * Affine.scale(10.0, -10.0)
 
     with rasterio.open(
@@ -494,7 +502,7 @@ class TestKonsekvensBergner:
         assert result["flooded_area_geom"]["type"] == "MultiPolygon"
         assert len(result["flooded_area_geom"]["coordinates"]) >= 1
 
-    def test_full_pipeline_with_test_data(self, temp_vector_file, temp_dtm_file, temp_simsearise_file):
+    def test_combined_pipeline_with_test_data(self, temp_vector_file, temp_dtm_file, temp_simsearise_file):
         """Test running a subset of features through the full pipeline."""
         # Read first 3 features
         all_features = list(feature_reader(temp_vector_file))
@@ -520,3 +528,41 @@ class TestKonsekvensBergner:
             assert "affected_area_m2" in result["properties"]
             assert "affected_volume_m3" in result["properties"]
             assert "flooded_area_geom" in result
+
+
+class TestPipelines:
+    """Tests for full pipeline execution."""
+
+    def test_dhmlinje_pipeline_execution(self, temp_vector_file, temp_dtm_file, temp_simsearise_file, tmp_path):
+        """Test executing the full pipeline end-to-end."""
+        output_line_file = tmp_path / "final_output_dhmlinje.fgb"
+        output_area_file = tmp_path / "final_output_area.fgb"
+
+        # Execute the full pipeline
+        pipeline = dhmlinje_pipeline(
+            dhmlinje_file=temp_vector_file,
+            dtm_file=temp_dtm_file,
+            simsearise_file=temp_simsearise_file,
+            output_consequence_file=str(output_line_file),
+            output_area_file=str(output_area_file),
+        )
+        execute_pipeline(pipeline)
+
+        # Verify output file exist
+        assert output_line_file.exists()
+        assert output_area_file.exists()
+
+        # Verify some content in the output file
+        with fiona.open(str(output_line_file)) as src:
+            features = list(src)
+            assert len(features) == 2  # There are 2 features in the temp_vector_file
+            for feature in features:
+                assert "affected_area_m2" in feature["properties"]
+                assert "affected_volume_m3" in feature["properties"]
+
+        with fiona.open(str(output_area_file)) as src:
+            features = list(src)
+            assert len(features) == 1  # There is 1 feature which has flooded area
+            for feature in features:
+                assert feature["properties"]["affected_area_m2"] > 0.0
+                assert feature["properties"]["affected_volume_m3"] > 0.0
