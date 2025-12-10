@@ -55,8 +55,8 @@ class TestPipelines:
             dhmlinje_file=temp_dhmlinje_file,
             dtm_file=temp_dtm_file,
             simsearise_file=temp_simsearise_file,
-            output_consequence_file=str(output_line_file),
-            output_area_file=str(output_area_file),
+            output=str(output_line_file),
+            output_flooded_areas=str(output_area_file),
         )
         execute_pipeline(pipeline)
 
@@ -96,8 +96,8 @@ class TestPipelines:
             dtm_file=temp_dtm_file,
             simsearise_file=temp_simsearise_file,
             max_profile_sample_dist=0.5,
-            output_consequence_file=str(output_line_file),
-            output_area_file=str(output_area_file),
+            output=str(output_line_file),
+            output_flooded_areas=str(output_area_file),
         )
         execute_pipeline(pipeline)
 

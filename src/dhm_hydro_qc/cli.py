@@ -21,42 +21,42 @@ def cli() -> None:
 @click.argument("dhmlinje-file", type=click.Path(exists=True, dir_okay=False))
 @click.argument("dtm-file", type=click.Path(exists=True, dir_okay=False))
 @click.argument("simsearise-file", type=click.Path(exists=True, dir_okay=False))
-@click.argument("output-consequence-file", type=click.Path(dir_okay=False))
-@click.argument("output-area-file", type=click.Path(dir_okay=False))
+@click.argument("output", type=click.Path(dir_okay=False))
+@click.argument("output-flooded-areas", type=click.Path(dir_okay=False))
 def dhmlinje(
     dhmlinje_file: str,
     dtm_file: str,
     simsearise_file: str,
-    output_consequence_file: str,
-    output_area_file: str,
+    output: str,
+    output_flooded_areas: str,
 ) -> None:
     """Process DHM linje features.
 
     Processes DHM linje vector features by sampling terrain and sea level data,
-    calculating consequences, and generating output files for both consequence
-    results and flooded area geometries.
+    calculating consequences, and generating output files for both processed
+    features and flooded area geometries.
 
     \b
     Example:
-        dhm-qc dhmlinje input.fgb dtm.tif searise.tif output_conseq.fgb output_area.fgb
+        dhm-hydro-qc dhmlinje input.fgb dtm.tif searise.tif output.fgb flooded_areas.fgb
     """
     click.echo(f"Processing DHM linje features from: {dhmlinje_file}")
-    pipeline = dhmlinje_pipeline(dhmlinje_file, dtm_file, simsearise_file, output_consequence_file, output_area_file)
+    pipeline = dhmlinje_pipeline(dhmlinje_file, dtm_file, simsearise_file, output, output_flooded_areas)
     execute_pipeline(pipeline)
-    click.echo(f"✓ Consequence results written to: {output_consequence_file}")
-    click.echo(f"✓ Flooded areas written to: {output_area_file}")
+    click.echo(f"✓ Results written to: {output}")
+    click.echo(f"✓ Flooded areas written to: {output_flooded_areas}")
 
 
 @cli.command()
 @click.argument("dhmhestesko-file", type=click.Path(exists=True, dir_okay=False))
 @click.argument("dtm-file", type=click.Path(exists=True, dir_okay=False))
 @click.argument("simsearise-file", type=click.Path(exists=True, dir_okay=False))
-@click.argument("output-consequence-file", type=click.Path(dir_okay=False))
-@click.argument("output-area-file", type=click.Path(dir_okay=False))
+@click.argument("output", type=click.Path(dir_okay=False))
+@click.argument("output-flooded-areas", type=click.Path(dir_okay=False))
 @click.option(
     "--max-profile-sample-dist",
     type=float,
-    default=1.0,
+    default=0.2,
     show_default=True,
     help="Maximum distance between samples along the horseshoe profile.",
 )
@@ -64,20 +64,21 @@ def dhmhestesko(
     dhmhestesko_file: str,
     dtm_file: str,
     simsearise_file: str,
-    output_consequence_file: str,
-    output_area_file: str,
+    output: str,
+    output_flooded_areas: str,
     max_profile_sample_dist: float,
 ) -> None:
     """Process DHM hestesko (horseshoe) features.
 
     Processes DHM hestesko vector features by exploding horseshoe geometries,
     sampling terrain and sea level data, calculating consequences, and generating
-    output files for both consequence results and flooded area geometries.
+    output files for both processed features and flooded area geometries.
 
     \b
     Example:
-        dhm-qc dhmhestesko input.fgb dtm.tif searise.tif output_conseq.fgb output_area.fgb
-        dhm-qc dhmhestesko input.fgb dtm.tif searise.tif output.fgb areas.fgb --max-profile-sample-dist 2.0
+        dhm-hydro-qc dhmhestesko input.fgb dtm.tif searise.tif output.fgb flooded_areas.fgb
+        dhm-hydro-qc dhmhestesko input.fgb dtm.tif searise.tif output.fgb flooded_areas.fgb \\
+            --max-profile-sample-dist 1.0
     """
     click.echo(f"Processing DHM hestesko features from: {dhmhestesko_file}")
     click.echo(f"Max profile sample distance: {max_profile_sample_dist}")
@@ -86,12 +87,12 @@ def dhmhestesko(
         dtm_file,
         simsearise_file,
         max_profile_sample_dist,
-        output_consequence_file,
-        output_area_file,
+        output,
+        output_flooded_areas,
     )
     execute_pipeline(pipeline)
-    click.echo(f"✓ Consequence results written to: {output_consequence_file}")
-    click.echo(f"✓ Flooded areas written to: {output_area_file}")
+    click.echo(f"✓ Results written to: {output}")
+    click.echo(f"✓ Flooded areas written to: {output_flooded_areas}")
 
 
 if __name__ == "__main__":

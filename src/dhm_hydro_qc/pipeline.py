@@ -24,7 +24,7 @@ def execute_pipeline(feature_source: FeatureIterator) -> None:
 
 
 def dhmlinje_pipeline(
-    dhmlinje_file: str, dtm_file: str, simsearise_file: str, output_consequence_file: str, output_area_file: str
+    dhmlinje_file: str, dtm_file: str, simsearise_file: str, output: str, output_flooded_areas: str
 ) -> FeatureIterator:
     """Create a pipeline for processing DHM linje features.
 
@@ -37,8 +37,8 @@ def dhmlinje_pipeline(
         dhmlinje_file: Path to input DHM linje vector file.
         dtm_file: Path to DTM raster file for sampling terrain values.
         simsearise_file: Path to sim-searise raster file for sampling sea level values.
-        output_consequence_file: Path to output vector file for consequence results.
-        output_area_file: Path to output vector file for flooded area geometries.
+        output: Path to output vector file for processed features.
+        output_flooded_areas: Path to output vector file for flooded area geometries.
     Returns:
         FeatureIterator for the processed features.
     """
@@ -48,8 +48,8 @@ def dhmlinje_pipeline(
     pipeline = resulting_z_setter(pipeline)
     pipeline = ny_havkote_beregner(pipeline)
     pipeline = konsekvens_beregner(pipeline, dtm_file, simsearise_file)
-    pipeline = feature_writer(output_consequence_file, pipeline)
-    pipeline = feature_flooded_area_writer(output_area_file, pipeline)
+    pipeline = feature_writer(output, pipeline)
+    pipeline = feature_flooded_area_writer(output_flooded_areas, pipeline)
     return pipeline
 
 
@@ -58,8 +58,8 @@ def dhmhestesko_pipeline(
     dtm_file: str,
     simsearise_file: str,
     max_profile_sample_dist: float,
-    output_consequence_file: str,
-    output_area_file: str,
+    output: str,
+    output_flooded_areas: str,
 ) -> FeatureIterator:
     """Create a pipeline for processing DHM hestesko features.
 
@@ -73,8 +73,8 @@ def dhmhestesko_pipeline(
         dtm_file: Path to DTM raster file for sampling terrain values.
         simsearise_file: Path to sim-searise raster file for sampling sea level values.
         max_profile_sample_dist: Maximum distance between samples along the horse shoe profile.
-        output_consequence_file: Path to output vector file for consequence results.
-        output_area_file: Path to output vector file for flooded area geometries.
+        output: Path to output vector file for processed features.
+        output_flooded_areas: Path to output vector file for flooded area geometries.
     Returns:
         FeatureIterator for the processed features.
     """
@@ -85,6 +85,6 @@ def dhmhestesko_pipeline(
     pipeline = resulting_z_setter(pipeline)
     pipeline = ny_havkote_beregner(pipeline)
     pipeline = konsekvens_beregner(pipeline, dtm_file, simsearise_file)
-    pipeline = feature_writer(output_consequence_file, pipeline)
-    pipeline = feature_flooded_area_writer(output_area_file, pipeline)
+    pipeline = feature_writer(output, pipeline)
+    pipeline = feature_flooded_area_writer(output_flooded_areas, pipeline)
     return pipeline

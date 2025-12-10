@@ -6,15 +6,15 @@ from dhm_hydro_qc.pipeline import dhmlinje_pipeline
 
 
 def process_dhmlinje(
-    dhmlinje_file: str, dtm_file: str, simsearise_file: str, output_consequence_file: str, output_area_file: str
+    dhmlinje_file: str, dtm_file: str, simsearise_file: str, output: str, output_flooded_areas: str
 ) -> None:
     """Process DHM linje file to calculate consequences and write outputs."""
     pipeline = dhmlinje_pipeline(
         dhmlinje_file,
         dtm_file,
         simsearise_file,
-        output_consequence_file,
-        output_area_file,
+        output,
+        output_flooded_areas,
     )
     for _ in pipeline:
         pass
