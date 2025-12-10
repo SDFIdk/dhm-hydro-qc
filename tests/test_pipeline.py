@@ -17,11 +17,10 @@ class TestCombinedPipeline:
 
     def test_combined_pipeline_with_test_data(self, temp_vector_file, temp_dtm_file, temp_simsearise_file):
         """Test running features through multiple pipeline steps."""
-        # Read all features
-        all_features = list(feature_reader(temp_vector_file))
+        # Read features with schema
+        pipeline = feature_reader(temp_vector_file)
 
         # Run through pipeline steps
-        pipeline = iter(all_features)
         pipeline = feature_sampler(temp_dtm_file, pipeline, "dtm_values")
         pipeline = feature_sampler(temp_simsearise_file, pipeline, "searise_values")
         pipeline = resulting_z_setter(pipeline)

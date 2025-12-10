@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+from dhm_hydro_qc.io import FeatureIterator
 from dhm_hydro_qc.processing import (
     konsekvens_beregner,
     ny_havkote_beregner,
@@ -21,7 +22,9 @@ class TestResultingZSetter:
             "properties": {"kotested": "DHM"},
             "dtm_values": np.ma.array([1.0, 2.0]),
         }
-        result = list(resulting_z_setter(iter([feature])))
+        schema = {"geometry": "LineString", "properties": {"kotested": "str"}}
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(resulting_z_setter(features))
         assert len(result) == 1
         assert "resulting_z" in result[0]
         np.testing.assert_array_equal(result[0]["resulting_z"], [1.0, 2.0])
@@ -33,7 +36,9 @@ class TestResultingZSetter:
             "geometry": {"type": "LineString", "coordinates": [(701000.0, 6152000.0), (701100.0, 6152100.0)]},
             "properties": {"kotested": "kote", "kote": 5.5},
         }
-        result = list(resulting_z_setter(iter([feature])))
+        schema = {"geometry": "LineString", "properties": {"kotested": "str", "kote": "float"}}
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(resulting_z_setter(features))
         assert len(result) == 1
         assert "resulting_z" in result[0]
         np.testing.assert_array_equal(result[0]["resulting_z"], [5.5, 5.5])
@@ -45,7 +50,9 @@ class TestResultingZSetter:
             "geometry": {"type": "LineString", "coordinates": [[701000.0, 6152000.0, 1.0], [701100.0, 6152100.0, 2.0]]},
             "properties": {"kotested": "objekt"},
         }
-        result = list(resulting_z_setter(iter([feature])))
+        schema = {"geometry": "LineString", "properties": {"kotested": "str"}}
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(resulting_z_setter(features))
         assert len(result) == 1
         assert "resulting_z" in result[0]
 
@@ -56,8 +63,10 @@ class TestResultingZSetter:
             "geometry": {"type": "LineString", "coordinates": [(701000.0, 6152000.0), (701100.0, 6152100.0)]},
             "properties": {"kotested": "invalid"},
         }
+        schema = {"geometry": "LineString", "properties": {"kotested": "str"}}
+        features = FeatureIterator(iter([feature]), schema)
         with pytest.raises(ValueError, match="Unknown kotested value"):
-            list(resulting_z_setter(iter([feature])))
+            list(resulting_z_setter(features))
 
 
 class TestNyHavkoteBeregner:
@@ -72,7 +81,9 @@ class TestNyHavkoteBeregner:
             "resulting_z": np.array([1.0, 2.0]),
             "searise_values": np.ma.array([1.5, 2.5]),
         }
-        result = list(ny_havkote_beregner(iter([feature])))
+        schema = {"geometry": "LineString", "properties": {}}
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(ny_havkote_beregner(features))
         assert len(result) == 1
         assert "terraen_0" in result[0]["properties"]
         assert "terraen_1" in result[0]["properties"]
@@ -91,7 +102,9 @@ class TestNyHavkoteBeregner:
             "resulting_z": np.array([1.0, 2.0]),
             "searise_values": np.ma.array([3.0, 4.0]),
         }
-        result = list(ny_havkote_beregner(iter([feature])))[0]
+        schema = {"geometry": "LineString", "properties": {}}
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(ny_havkote_beregner(features))[0]
         assert result["properties"]["terraen_0"] == 1.0
         assert result["properties"]["terraen_1"] == 2.0
         assert result["properties"]["havkote_0"] == 3.0
@@ -115,7 +128,18 @@ class TestKonsekvensBergner:
             },
             "searise_values": np.ma.array([1.0, 1.0]),
         }
-        result = list(konsekvens_beregner(iter([feature]), temp_dtm_file, temp_simsearise_file))[0]
+        schema = {
+            "geometry": "LineString",
+            "properties": {
+                "delta_havkote_0": "float",
+                "delta_havkote_1": "float",
+                "max_delta_havkote": "float",
+                "ny_havkote_0": "float",
+                "ny_havkote_1": "float",
+            },
+        }
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(konsekvens_beregner(features, temp_dtm_file, temp_simsearise_file))[0]
         assert result["properties"]["affected_area_m2"] == 0.0
         assert result["properties"]["affected_volume_m3"] == 0.0
         assert result["flooded_area_geom"] is None
@@ -134,7 +158,18 @@ class TestKonsekvensBergner:
             },
             "searise_values": np.ma.array([3.0, 1.0]),
         }
-        result = list(konsekvens_beregner(iter([feature]), temp_dtm_file, temp_simsearise_file))[0]
+        schema = {
+            "geometry": "LineString",
+            "properties": {
+                "delta_havkote_0": "float",
+                "delta_havkote_1": "float",
+                "max_delta_havkote": "float",
+                "ny_havkote_0": "float",
+                "ny_havkote_1": "float",
+            },
+        }
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(konsekvens_beregner(features, temp_dtm_file, temp_simsearise_file))[0]
         assert result["properties"]["affected_area_m2"] == 60 * 100  # Top of dike is considered affected too
         assert result["properties"]["affected_volume_m3"] == 40 * 100 * 1
         assert result["flooded_area_geom"] is not None

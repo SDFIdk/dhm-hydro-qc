@@ -4,6 +4,7 @@ import fiona
 import numpy as np
 
 from dhm_hydro_qc.io import (
+    FeatureIterator,
     feature_flooded_area_writer,
     feature_reader,
     feature_sampler,
@@ -32,10 +33,13 @@ class TestFeatureReader:
 class TestFeatureSampler:
     """Tests for feature_sampler function."""
 
-    def test_sample_raster_values(self, temp_dtm_file, sample_feature):
+    def test_sample_raster_values(self, temp_dtm_file, sample_feature, temp_vector_file):
         """Test sampling raster values at feature coordinates."""
-        features = [sample_feature]
-        result = list(feature_sampler(temp_dtm_file, iter(features), "raster_values"))
+        # Create a FeatureIterator with a schema
+        with fiona.open(temp_vector_file, "r") as src:
+            schema = src.schema.copy()
+        features = FeatureIterator(iter([sample_feature]), schema)
+        result = list(feature_sampler(temp_dtm_file, features, "raster_values"))
         assert len(result) == 1
         assert "raster_values" in result[0]
         assert isinstance(result[0]["raster_values"], np.ma.MaskedArray)
@@ -63,14 +67,33 @@ class TestFeatureWriter:
                 "affected_volume_m3": 0.0,
             }
         )
-        result = list(feature_writer(str(output_file), iter([feature]), temp_vector_file))
+        # Create a FeatureIterator with proper schema
+        with fiona.open(temp_vector_file, "r") as src:
+            schema = src.schema.copy()
+            schema["properties"].update(
+                {
+                    "terraen_0": "float:6.2",
+                    "terraen_1": "float:6.2",
+                    "havkote_0": "float:6.2",
+                    "havkote_1": "float:6.2",
+                    "ny_havkote_0": "float:6.2",
+                    "ny_havkote_1": "float:6.2",
+                    "delta_havkote_0": "float:6.2",
+                    "delta_havkote_1": "float:6.2",
+                    "max_delta_havkote": "float:6.2",
+                    "affected_area_m2": "float:10.2",
+                    "affected_volume_m3": "float:12.2",
+                }
+            )
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(feature_writer(str(output_file), features))
         assert len(result) == 1
         assert output_file.exists()
 
         # Verify written data
         with fiona.open(str(output_file)) as src:
-            features = list(src)
-            assert len(features) == 1
+            written_features = list(src)
+            assert len(written_features) == 1
 
 
 class TestFeatureFloodedAreaWriter:
@@ -109,7 +132,26 @@ class TestFeatureFloodedAreaWriter:
                 ]
             ],
         }
-        result = list(feature_flooded_area_writer(str(output_file), iter([feature]), temp_vector_file))
+        # Create a FeatureIterator with proper schema
+        with fiona.open(temp_vector_file, "r") as src:
+            schema = src.schema.copy()
+            schema["properties"].update(
+                {
+                    "terraen_0": "float:6.2",
+                    "terraen_1": "float:6.2",
+                    "havkote_0": "float:6.2",
+                    "havkote_1": "float:6.2",
+                    "ny_havkote_0": "float:6.2",
+                    "ny_havkote_1": "float:6.2",
+                    "delta_havkote_0": "float:6.2",
+                    "delta_havkote_1": "float:6.2",
+                    "max_delta_havkote": "float:6.2",
+                    "affected_area_m2": "float:10.2",
+                    "affected_volume_m3": "float:12.2",
+                }
+            )
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(feature_flooded_area_writer(str(output_file), features))
         assert len(result) == 1
         assert output_file.exists()
 
@@ -133,11 +175,30 @@ class TestFeatureFloodedAreaWriter:
             }
         )
         feature["flooded_area_geom"] = None
-        result = list(feature_flooded_area_writer(str(output_file), iter([feature]), temp_vector_file))
+        # Create a FeatureIterator with proper schema
+        with fiona.open(temp_vector_file, "r") as src:
+            schema = src.schema.copy()
+            schema["properties"].update(
+                {
+                    "terraen_0": "float:6.2",
+                    "terraen_1": "float:6.2",
+                    "havkote_0": "float:6.2",
+                    "havkote_1": "float:6.2",
+                    "ny_havkote_0": "float:6.2",
+                    "ny_havkote_1": "float:6.2",
+                    "delta_havkote_0": "float:6.2",
+                    "delta_havkote_1": "float:6.2",
+                    "max_delta_havkote": "float:6.2",
+                    "affected_area_m2": "float:10.2",
+                    "affected_volume_m3": "float:12.2",
+                }
+            )
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(feature_flooded_area_writer(str(output_file), features))
         assert len(result) == 1
         assert output_file.exists()
 
         # Verify no features were written
         with fiona.open(str(output_file)) as src:
-            features = list(src)
-            assert len(features) == 0
+            written_features = list(src)
+            assert len(written_features) == 0
