@@ -124,7 +124,9 @@ def get_raster_aligned_bbox(
 def get_raster_in_bbox(
     raster_src: DatasetReader, bbox: tuple[float, float, float, float]
 ) -> tuple[npt.NDArray[Any], Affine]:
-    """Get raster values in a bbox. BBox is aligned to raster pixels."""
+    """Get raster values in a bbox.
+
+    BBox is aligned to raster pixels. If bbox is outside raster bounds, data is masked."""
     window = rasterio.windows.from_bounds(*bbox, transform=raster_src.transform)
     window = window.round()
     array = raster_src.read(1, window=window, masked=True)

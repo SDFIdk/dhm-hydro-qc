@@ -41,16 +41,28 @@ def feature_reader(file_path: str) -> FeatureIterator:
     return FeatureIterator(_generator(), schema)
 
 
-def feature_sampler(file_path: str, feature_source: FeatureIterator, attach_as: str) -> FeatureIterator:
+def feature_sampler(
+    file_path: str, feature_source: FeatureIterator, attach_as: str, allow_out_of_bounds: bool = False
+) -> FeatureIterator:
     """Sample raster values at feature geometries.
 
-    Attaches sampled values directly to features ie. NOT in the feature properties."""
+    Attaches sampled values directly to features ie. NOT in the feature properties. If sample falls on nodata,
+    the value will be masked in the returned masked array.
+
+    Coordinates outside raster bounds will raise an error unless allow_out_of_bounds is True in which case they will be
+    treated as nodata ie. masked.
+    """
 
     def _generator() -> Iterator[dict[str, Any]]:
         with rasterio.open(file_path) as src:
+            bounds = src.bounds
             for feature in feature_source:
                 geom = feature["geometry"]
                 coords = geom["coordinates"]
+                if not allow_out_of_bounds:
+                    for coord in coords:
+                        if not (bounds.left <= coord[0] <= bounds.right and bounds.bottom <= coord[1] <= bounds.top):
+                            raise ValueError(f"Coordinate {coord} is out of bounds of {file_path}")
                 feature[attach_as] = np.ma.concatenate(
                     list(src.sample(coords, masked=True))
                 )  # sample returns generator of np array of size 1

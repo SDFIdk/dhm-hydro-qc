@@ -1,7 +1,10 @@
 """Tests for I/O functions (feature_reader, feature_sampler, feature_writer, etc.)."""
 
+from typing import cast
+
 import fiona
 import numpy as np
+import pytest
 
 from dhm_hydro_qc.io import (
     FeatureIterator,
@@ -43,6 +46,38 @@ class TestFeatureSampler:
         assert len(result) == 1
         assert "raster_values" in result[0]
         assert isinstance(result[0]["raster_values"], np.ma.MaskedArray)
+
+    def test_sample_raster_with_no_data_returns_masked(self, temp_dtm_file):
+        """Test sampling raster values where some coordinates fall on nodata cells. These should be masked."""
+        # Top left coordinate falls on nodata cell in test DTM
+        feature = {
+            "type": "Feature",
+            "geometry": {"type": "LineString", "coordinates": [(700099, 6150099), (700050.0, 6150050.0)]},
+            "properties": {"id": 3, "kotested": "dhm"},
+        }
+        # Create a FeatureIterator with a schema
+        featureIterator = FeatureIterator(iter([feature]), {})
+        result = list(feature_sampler(temp_dtm_file, featureIterator, "dtm_values"))
+        assert len(result) == 1
+        assert "dtm_values" in result[0]
+        dtm_values = result[0]["dtm_values"]
+        mask = cast(np.ndarray, dtm_values.mask)  # Tells mypy that this is an ndarray not a scalar
+        assert isinstance(dtm_values, np.ma.MaskedArray)
+        assert mask[0]  # First value should be masked (nodata) Ie mask is True
+        assert not mask[1]  # Second value should be valid (Ie mask is False)
+
+    def test_sample_raster_out_of_bounds_raises_error(self, temp_dtm_file):
+        """Test sampling raster values where coordinates are outside raster bounds. This should raise an error."""
+        feature = {
+            "type": "Feature",
+            "geometry": {"type": "LineString", "coordinates": [(800000, 6250000), (800100.0, 6250100.0)]},
+            "properties": {"id": 4, "kotested": "dhm"},
+        }
+        # Create a FeatureIterator with a schema
+        featureIterator = FeatureIterator(iter([feature]), {})
+        # Should raise
+        with pytest.raises(ValueError):
+            _ = list(feature_sampler(temp_dtm_file, featureIterator, "dtm_values"))
 
 
 class TestFeatureWriter:

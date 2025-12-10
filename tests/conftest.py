@@ -13,7 +13,7 @@ def sample_feature():
     """Create a sample GeoJSON feature."""
     return {
         "type": "Feature",
-        "geometry": {"type": "LineString", "coordinates": [(701000.0, 6152000.0, 1.0), (701100.0, 6152100.0, 2.0)]},
+        "geometry": {"type": "LineString", "coordinates": [(700001.0, 6150001.0, 1.0), (700099.0, 6150001.0, 2.0)]},
         "properties": {"id": 1, "kotested": "dhm", "kote": None},
     }
 
@@ -63,7 +63,10 @@ def temp_dhmlinje_file(tmp_path):
         },
         {
             "type": "Feature",
-            "geometry": {"type": "LineString", "coordinates": [(701200.0, 6152200.0, 3.0), (701300.0, 6152300.0, 4.0)]},
+            "geometry": {
+                "type": "LineString",
+                "coordinates": [(700_001.0, 6_150_001.0, 3.0), (700_001.0, 6_150_099.0, 4.0)],
+            },
             "properties": {"id": 2, "kotested": "kote", "kote": 5.5},
         },
     ]
@@ -119,7 +122,10 @@ def temp_dtm_file(tmp_path):
     data[:, 4:6] = 3.0
     data[:, 6:10] = 1.0
 
-    # Use UTM coordinates matching the test area: 700000, 6150000, 701000, 6150100
+    # Set top right cell to nodata
+    data[0, 9] = -9999.0
+
+    # Use UTM coordinates matching the test area: 700000, 6150000, 700100, 6150100
     transform = Affine.translation(700000.0, 6150100.0) * Affine.scale(10.0, -10.0)
 
     with rasterio.open(
@@ -132,6 +138,7 @@ def temp_dtm_file(tmp_path):
         dtype=data.dtype,
         crs=CRS.from_epsg(25832),
         transform=transform,
+        nodata=-9999.0,
     ) as dst:
         dst.write(data, 1)
     return str(file_path)
