@@ -1,0 +1,143 @@
+"""Tests for I/O functions (feature_reader, feature_sampler, feature_writer, etc.)."""
+
+import fiona
+import numpy as np
+
+from dhm_hydro_qc.io import (
+    feature_flooded_area_writer,
+    feature_reader,
+    feature_sampler,
+    feature_writer,
+)
+
+
+class TestFeatureReader:
+    """Tests for feature_reader function."""
+
+    def test_read_features(self, temp_vector_file):
+        """Test reading features from a file."""
+        features = list(feature_reader(temp_vector_file))
+        assert len(features) == 2
+        assert all(f["type"] == "Feature" for f in features)
+        feature_ids = [f["properties"]["id"] for f in features]
+        assert sorted(feature_ids) == [1, 2]
+
+    def test_read_geometry(self, temp_vector_file):
+        """Test that geometries are correctly read."""
+        features = list(feature_reader(temp_vector_file))
+        assert features[0]["geometry"]["type"] == "LineString"
+        assert len(features[0]["geometry"]["coordinates"]) == 2
+
+
+class TestFeatureSampler:
+    """Tests for feature_sampler function."""
+
+    def test_sample_raster_values(self, temp_dtm_file, sample_feature):
+        """Test sampling raster values at feature coordinates."""
+        features = [sample_feature]
+        result = list(feature_sampler(temp_dtm_file, iter(features), "raster_values"))
+        assert len(result) == 1
+        assert "raster_values" in result[0]
+        assert isinstance(result[0]["raster_values"], np.ma.MaskedArray)
+
+
+class TestFeatureWriter:
+    """Tests for feature_writer function."""
+
+    def test_write_features(self, tmp_path, sample_feature, temp_vector_file):
+        """Test writing features to a file."""
+        output_file = tmp_path / "output.fgb"
+        feature = sample_feature.copy()
+        feature["properties"].update(
+            {
+                "terraen_0": 1.0,
+                "terraen_1": 2.0,
+                "havkote_0": 1.5,
+                "havkote_1": 2.5,
+                "ny_havkote_0": 1.5,
+                "ny_havkote_1": 2.5,
+                "delta_havkote_0": 0.0,
+                "delta_havkote_1": 0.0,
+                "max_delta_havkote": 0.0,
+                "affected_area_m2": 0.0,
+                "affected_volume_m3": 0.0,
+            }
+        )
+        result = list(feature_writer(str(output_file), iter([feature]), temp_vector_file))
+        assert len(result) == 1
+        assert output_file.exists()
+
+        # Verify written data
+        with fiona.open(str(output_file)) as src:
+            features = list(src)
+            assert len(features) == 1
+
+
+class TestFeatureFloodedAreaWriter:
+    """Tests for feature_flooded_area_writer function."""
+
+    def test_write_flooded_areas(self, tmp_path, sample_feature, temp_vector_file):
+        """Test writing flooded area features."""
+        output_file = tmp_path / "flooded_areas.fgb"
+        feature = sample_feature.copy()
+        feature["properties"].update(
+            {
+                "terraen_0": 1.0,
+                "terraen_1": 2.0,
+                "havkote_0": 1.5,
+                "havkote_1": 2.5,
+                "ny_havkote_0": 1.5,
+                "ny_havkote_1": 2.5,
+                "delta_havkote_0": 0.0,
+                "delta_havkote_1": 0.0,
+                "max_delta_havkote": 0.0,
+                "affected_area_m2": 0.0,
+                "affected_volume_m3": 0.0,
+            }
+        )
+        feature["flooded_area_geom"] = {
+            "type": "MultiPolygon",
+            "coordinates": [
+                [
+                    [
+                        (701000.0, 6152000.0),
+                        (701100.0, 6152000.0),
+                        (701100.0, 6152100.0),
+                        (701000.0, 6152100.0),
+                        (701000.0, 6152000.0),
+                    ]
+                ]
+            ],
+        }
+        result = list(feature_flooded_area_writer(str(output_file), iter([feature]), temp_vector_file))
+        assert len(result) == 1
+        assert output_file.exists()
+
+    def test_skip_null_flooded_areas(self, tmp_path, sample_feature, temp_vector_file):
+        """Test that features with null flooded_area_geom are skipped."""
+        output_file = tmp_path / "flooded_areas.fgb"
+        feature = sample_feature.copy()
+        feature["properties"].update(
+            {
+                "terraen_0": 1.0,
+                "terraen_1": 2.0,
+                "havkote_0": 1.5,
+                "havkote_1": 2.5,
+                "ny_havkote_0": 1.5,
+                "ny_havkote_1": 2.5,
+                "delta_havkote_0": 0.0,
+                "delta_havkote_1": 0.0,
+                "max_delta_havkote": 0.0,
+                "affected_area_m2": 0.0,
+                "affected_volume_m3": 0.0,
+            }
+        )
+        feature["flooded_area_geom"] = None
+        result = list(feature_flooded_area_writer(str(output_file), iter([feature]), temp_vector_file))
+        assert len(result) == 1
+        assert output_file.exists()
+
+        # Verify no features were written
+        with fiona.open(str(output_file)) as src:
+            features = list(src)
+            assert len(features) == 0
