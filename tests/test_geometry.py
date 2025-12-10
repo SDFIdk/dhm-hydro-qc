@@ -11,6 +11,7 @@ from dhm_hydro_qc.geometry import (
     horseshoe_exploder,
     vectorize_raster,
 )
+from dhm_hydro_qc.io import FeatureIterator
 
 
 class TestHorseshoeExploder:
@@ -18,8 +19,8 @@ class TestHorseshoeExploder:
 
     def test_explode_horseshoe(self, horseshoe_feature):
         """Test exploding a horseshoe into multiple lines."""
-        features = [horseshoe_feature]
-        result = list(horseshoe_exploder(iter(features), max_profile_sample_dist=100.0))
+        featureIterator = FeatureIterator(iter([horseshoe_feature]), {})
+        result = list(horseshoe_exploder(featureIterator, max_profile_sample_dist=100.0))
         # Should create at least 2 profile lines
         assert len(result) >= 2
         for feature in result:
@@ -33,8 +34,9 @@ class TestHorseshoeExploder:
             "geometry": {"type": "Point", "coordinates": [701000.0, 6152000.0]},
             "properties": {},
         }
+        featureIterator = FeatureIterator(iter([feature]), {})
         with pytest.raises(ValueError, match="Only LineString geometries are supported"):
-            list(horseshoe_exploder(iter([feature]), max_profile_sample_dist=100.0))
+            list(horseshoe_exploder(featureIterator, max_profile_sample_dist=100.0))
 
     def test_invalid_coordinate_count(self):
         """Test that LineStrings without exactly 4 coordinates raise an error."""
@@ -43,13 +45,15 @@ class TestHorseshoeExploder:
             "geometry": {"type": "LineString", "coordinates": [(701000.0, 6152000.0), (701100.0, 6152100.0)]},
             "properties": {},
         }
+        featureIterator = FeatureIterator(iter([feature]), {})
         with pytest.raises(ValueError, match="exactly 4 coordinates"):
-            list(horseshoe_exploder(iter([feature]), max_profile_sample_dist=100.0))
+            list(horseshoe_exploder(featureIterator, max_profile_sample_dist=100.0))
 
     def test_invalid_distance_parameter(self, horseshoe_feature):
         """Test that invalid max_profile_sample_dist raises an error."""
+        featureIterator = FeatureIterator(iter([horseshoe_feature]), {})
         with pytest.raises(ValueError, match="must be a number > 0"):
-            list(horseshoe_exploder(iter([horseshoe_feature]), max_profile_sample_dist=-1))
+            list(horseshoe_exploder(featureIterator, max_profile_sample_dist=-1))
 
 
 class TestVectorizeRaster:

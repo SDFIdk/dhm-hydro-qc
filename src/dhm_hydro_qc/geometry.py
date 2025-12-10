@@ -1,6 +1,6 @@
 """Geometric operations for vector and raster data."""
 
-from collections.abc import Generator, Iterator
+from collections.abc import Iterator
 from typing import Any
 
 import numpy as np
@@ -10,79 +10,86 @@ import rasterio.features
 from affine import Affine
 from rasterio import DatasetReader
 
+from dhm_hydro_qc.io import FeatureIterator
 
-def horseshoe_exploder(
-    feature_source: Iterator[dict[str, Any]], max_profile_sample_dist: int | float
-) -> Generator[dict[str, Any], None, None]:
+
+def horseshoe_exploder(feature_source: FeatureIterator, max_profile_sample_dist: int | float) -> FeatureIterator:
     """Explode horse shoe shaped features into a set of separate line features.
     A horse shoe is defined as a horse shoe shaped linestring with exactly 4 points."""
     # See https://www.geodanmark.nu/Spec6/HTML5/DK/Spec602DK-ALT%20UPLOAD/StartHer.htm#GEDS6-DK/3.9.1%20DHMHestesko.htm?TocPath=3.9%2520DHMTilpasningslag%257C_____1
     # Based on https://github.com/SDFIdk/dhm-hydro-adjust
 
-    if not isinstance(max_profile_sample_dist, (int | float)) or max_profile_sample_dist <= 0:
-        raise ValueError("max_profile_sample_dist must be a number > 0")
+    def _generator() -> Iterator[dict[str, Any]]:
+        if not isinstance(max_profile_sample_dist, (int | float)) or max_profile_sample_dist <= 0:
+            raise ValueError("max_profile_sample_dist must be a number > 0")
 
-    for feature in feature_source:
-        # Assert linestring with exactly 4 coordinates
-        if feature["geometry"]["type"] != "LineString":
-            raise ValueError(
-                f"Only LineString geometries are supported for horse shoe exploder. "
-                f"Got type {feature['geometry']['type']}"
+        for feature in feature_source:
+            # Assert linestring with exactly 4 coordinates
+            if feature["geometry"]["type"] != "LineString":
+                raise ValueError(
+                    f"Only LineString geometries are supported for horse shoe exploder. "
+                    f"Got type {feature['geometry']['type']} for feature {feature}"
+                )
+            coords = feature["geometry"]["coordinates"]
+            if len(coords) != 4:
+                raise ValueError(
+                    f"Only LineString geometries with exactly 4 coordinates are supported "
+                    f"for horse shoe exploder. Got length {len(feature['geometry']['coordinates'])} "
+                    f"for feature {feature}"
+                )
+            # We just assume the horse shoe is well formed
+            # We COULD check that A and D are on the same side of the line formed by B-C
+
+            # We want to consider only the X and Y of the geometry
+            horseshoe_xy = np.array(coords)[:, :2]
+
+            # Length of (open) AD segment
+            open_profile_length = np.hypot(
+                horseshoe_xy[3, 0] - horseshoe_xy[0, 0],
+                horseshoe_xy[3, 1] - horseshoe_xy[0, 1],
             )
-        coords = feature["geometry"]["coordinates"]
-        if len(coords) != 4:
-            raise ValueError(
-                f"Only LineString geometries with exactly 4 coordinates are supported "
-                f"for horse shoe exploder. Got length {len(feature['geometry']['coordinates'])}"
+            # Length of (closed) BC segment
+            closed_profile_length = np.hypot(
+                horseshoe_xy[2, 0] - horseshoe_xy[1, 0],
+                horseshoe_xy[2, 1] - horseshoe_xy[1, 1],
             )
-        # We just assume the horse shoe is well formed
-        # We COULD check that A and D are on the same side of the line formed by B-C
 
-        # We want to consider only the X and Y of the geometry
-        horseshoe_xy = np.array(coords)[:, :2]
+            # Determine number of samples to take along the profiles (at least 2)
+            longest_profile_length = max(open_profile_length, closed_profile_length)
+            num_profile_samples = max(2, int(np.ceil(longest_profile_length / max_profile_sample_dist)) + 1)
 
-        # Length of (open) AD segment
-        open_profile_length = np.hypot(
-            horseshoe_xy[3, 0] - horseshoe_xy[0, 0],
-            horseshoe_xy[3, 1] - horseshoe_xy[0, 1],
-        )
-        # Length of (closed) BC segment
-        closed_profile_length = np.hypot(
-            horseshoe_xy[2, 0] - horseshoe_xy[1, 0],
-            horseshoe_xy[2, 1] - horseshoe_xy[1, 1],
-        )
+            # Along-profile coordinates
+            profile_abscissa = np.linspace(
+                0.0,
+                1.0,
+                num_profile_samples,
+                endpoint=True,
+            )
 
-        # Determine number of samples to take along the profiles (at least 2)
-        longest_profile_length = max(open_profile_length, closed_profile_length)
-        num_profile_samples = max(2, int(np.ceil(longest_profile_length / max_profile_sample_dist)) + 1)
+            # Interpolate (X, Y) along the two profiles
+            open_profile_xy = horseshoe_xy[0, :] + profile_abscissa[:, np.newaxis] * (
+                horseshoe_xy[3, :] - horseshoe_xy[0, :]
+            )
+            closed_profile_xy = horseshoe_xy[1, :] + profile_abscissa[:, np.newaxis] * (
+                horseshoe_xy[2, :] - horseshoe_xy[1, :]
+            )
 
-        # Along-profile coordinates
-        profile_abscissa = np.linspace(
-            0.0,
-            1.0,
-            num_profile_samples,
-            endpoint=True,
-        )
+            for i in range(num_profile_samples):
+                line_feature = feature.copy()
+                line_geometry = {
+                    "type": "LineString",
+                    "coordinates": [
+                        (open_profile_xy[i, 0], open_profile_xy[i, 1]),
+                        (closed_profile_xy[i, 0], closed_profile_xy[i, 1]),
+                    ],
+                }
+                line_feature["geometry"] = line_geometry
+                yield line_feature
 
-        # Interpolate (X, Y) along the two profiles
-        open_profile_xy = horseshoe_xy[0, :] + profile_abscissa[:, np.newaxis] * (
-            horseshoe_xy[3, :] - horseshoe_xy[0, :]
-        )
-        closed_profile_xy = horseshoe_xy[1, :] + profile_abscissa[:, np.newaxis] * (
-            horseshoe_xy[2, :] - horseshoe_xy[1, :]
-        )
-
-        for i in range(num_profile_samples):
-            line_feature = feature.copy()
-            line_geometry = {
-                "type": "LineString",
-                "coordinates": [
-                    (open_profile_xy[i, 0], open_profile_xy[i, 1]),
-                    (closed_profile_xy[i, 0], closed_profile_xy[i, 1]),
-                ],
-            }
-            line_feature["geometry"] = line_geometry
-            yield line_feature
+    # Generated geometries are LineString (not 3D LineString)
+    updated_schema = feature_source.schema.copy()
+    updated_schema["geometry"] = "LineString"
+    return FeatureIterator(_generator(), updated_schema)
 
 
 def vectorize_raster(bool_array: npt.NDArray[np.bool_], transform: Affine) -> dict[str, Any]:

@@ -37,9 +37,9 @@ def horseshoe_feature():
 
 
 @pytest.fixture
-def temp_vector_file(tmp_path):
-    """Create a temporary vector file with test features."""
-    file_path = tmp_path / "test_features.fgb"
+def temp_dhmlinje_file(tmp_path):
+    """Create a temporary vector file with test dhmlinje features."""
+    file_path = tmp_path / "test_dhmlinje.fgb"
     schema = {
         "geometry": "3D LineString",
         "properties": {
@@ -53,7 +53,11 @@ def temp_vector_file(tmp_path):
             "type": "Feature",
             "geometry": {
                 "type": "LineString",
-                "coordinates": [(700_010.0, 6_150_050.0, 1.0), (700_090.0, 6_150_050.0, 2.0)],
+                # Cuts through dike in test DTM
+                "coordinates": [
+                    (700_010.0, 6_150_050.0, 1.0),
+                    (700_090.0, 6_150_050.0, 2.0),
+                ],
             },
             "properties": {"id": 1, "kotested": "dhm", "kote": None},
         },
@@ -62,6 +66,40 @@ def temp_vector_file(tmp_path):
             "geometry": {"type": "LineString", "coordinates": [(701200.0, 6152200.0, 3.0), (701300.0, 6152300.0, 4.0)]},
             "properties": {"id": 2, "kotested": "kote", "kote": 5.5},
         },
+    ]
+    with fiona.open(file_path, "w", driver="FlatGeobuf", crs="EPSG:25832", schema=schema) as dst:
+        for feature in features:
+            dst.write(feature)
+    return str(file_path)
+
+
+@pytest.fixture
+def temp_dhmhestesko_file(tmp_path):
+    """Create a temporary vector file with test dhmhestesko features."""
+    file_path = tmp_path / "test_dhmhestesko.fgb"
+    schema = {
+        "geometry": "3D LineString",
+        "properties": {
+            "id": "int",
+            "kotested": "str",
+            "kote": "float",
+        },
+    }
+    features = [
+        {
+            "type": "Feature",
+            "geometry": {
+                "type": "LineString",
+                # Cuts through dike in test DTM
+                "coordinates": [
+                    (700_010.0, 6_150_030.0, -999),
+                    (700_090.0, 6_150_030.0, -999),
+                    (700_090.0, 6_150_050.0, -999),
+                    (700_010.0, 6_150_050.0, -999),
+                ],
+            },
+            "properties": {"id": 1, "kotested": "dhm", "kote": None},
+        }
     ]
     with fiona.open(file_path, "w", driver="FlatGeobuf", crs="EPSG:25832", schema=schema) as dst:
         for feature in features:

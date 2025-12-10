@@ -15,17 +15,17 @@ from dhm_hydro_qc.io import (
 class TestFeatureReader:
     """Tests for feature_reader function."""
 
-    def test_read_features(self, temp_vector_file):
+    def test_read_features(self, temp_dhmlinje_file):
         """Test reading features from a file."""
-        features = list(feature_reader(temp_vector_file))
+        features = list(feature_reader(temp_dhmlinje_file))
         assert len(features) == 2
         assert all(f["type"] == "Feature" for f in features)
         feature_ids = [f["properties"]["id"] for f in features]
         assert sorted(feature_ids) == [1, 2]
 
-    def test_read_geometry(self, temp_vector_file):
+    def test_read_geometry(self, temp_dhmlinje_file):
         """Test that geometries are correctly read."""
-        features = list(feature_reader(temp_vector_file))
+        features = list(feature_reader(temp_dhmlinje_file))
         assert features[0]["geometry"]["type"] == "LineString"
         assert len(features[0]["geometry"]["coordinates"]) == 2
 
@@ -33,10 +33,10 @@ class TestFeatureReader:
 class TestFeatureSampler:
     """Tests for feature_sampler function."""
 
-    def test_sample_raster_values(self, temp_dtm_file, sample_feature, temp_vector_file):
+    def test_sample_raster_values(self, temp_dtm_file, sample_feature, temp_dhmlinje_file):
         """Test sampling raster values at feature coordinates."""
         # Create a FeatureIterator with a schema
-        with fiona.open(temp_vector_file, "r") as src:
+        with fiona.open(temp_dhmlinje_file, "r") as src:
             schema = src.schema.copy()
         features = FeatureIterator(iter([sample_feature]), schema)
         result = list(feature_sampler(temp_dtm_file, features, "raster_values"))
@@ -48,7 +48,7 @@ class TestFeatureSampler:
 class TestFeatureWriter:
     """Tests for feature_writer function."""
 
-    def test_write_features(self, tmp_path, sample_feature, temp_vector_file):
+    def test_write_features(self, tmp_path, sample_feature, temp_dhmlinje_file):
         """Test writing features to a file."""
         output_file = tmp_path / "output.fgb"
         feature = sample_feature.copy()
@@ -68,7 +68,7 @@ class TestFeatureWriter:
             }
         )
         # Create a FeatureIterator with proper schema
-        with fiona.open(temp_vector_file, "r") as src:
+        with fiona.open(temp_dhmlinje_file, "r") as src:
             schema = src.schema.copy()
             schema["properties"].update(
                 {
@@ -99,7 +99,7 @@ class TestFeatureWriter:
 class TestFeatureFloodedAreaWriter:
     """Tests for feature_flooded_area_writer function."""
 
-    def test_write_flooded_areas(self, tmp_path, sample_feature, temp_vector_file):
+    def test_write_flooded_areas(self, tmp_path, sample_feature, temp_dhmlinje_file):
         """Test writing flooded area features."""
         output_file = tmp_path / "flooded_areas.fgb"
         feature = sample_feature.copy()
@@ -133,7 +133,7 @@ class TestFeatureFloodedAreaWriter:
             ],
         }
         # Create a FeatureIterator with proper schema
-        with fiona.open(temp_vector_file, "r") as src:
+        with fiona.open(temp_dhmlinje_file, "r") as src:
             schema = src.schema.copy()
             schema["properties"].update(
                 {
@@ -155,7 +155,7 @@ class TestFeatureFloodedAreaWriter:
         assert len(result) == 1
         assert output_file.exists()
 
-    def test_skip_null_flooded_areas(self, tmp_path, sample_feature, temp_vector_file):
+    def test_skip_null_flooded_areas(self, tmp_path, sample_feature, temp_dhmlinje_file):
         """Test that features with null flooded_area_geom are skipped."""
         output_file = tmp_path / "flooded_areas.fgb"
         feature = sample_feature.copy()
@@ -176,7 +176,7 @@ class TestFeatureFloodedAreaWriter:
         )
         feature["flooded_area_geom"] = None
         # Create a FeatureIterator with proper schema
-        with fiona.open(temp_vector_file, "r") as src:
+        with fiona.open(temp_dhmlinje_file, "r") as src:
             schema = src.schema.copy()
             schema["properties"].update(
                 {
