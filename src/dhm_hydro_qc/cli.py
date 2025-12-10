@@ -9,7 +9,7 @@ from dhm_hydro_qc.pipeline import dhmhestesko_pipeline, dhmlinje_pipeline, execu
 @click.group()
 @click.version_option(version=__version__)
 def cli() -> None:
-    """DHM Hydro QC - Process hydro features with sea level changes.
+    """DHM Hydro QC - Process DHMTilpasning features with sea level changes.
 
     This tool provides batch processing capabilities for DHM linje and hestesko features,
     calculating consequences of sea level changes with integrated progress tracking.
@@ -30,9 +30,9 @@ def dhmlinje(
     output: str,
     output_flooded_areas: str,
 ) -> None:
-    """Process DHM linje features.
+    """Process DHMLinje features.
 
-    Processes DHM linje vector features by sampling terrain and sea level data,
+    Processes DHMLinje vector features by sampling terrain and sea level data,
     calculating consequences, and generating output files for both processed
     features and flooded area geometries.
 
@@ -68,9 +68,9 @@ def dhmhestesko(
     output_flooded_areas: str,
     max_profile_sample_dist: float,
 ) -> None:
-    """Process DHM hestesko (horseshoe) features.
+    """Process DHMHestesko (horseshoe) features.
 
-    Processes DHM hestesko vector features by exploding horseshoe geometries,
+    Processes DHMHestesko vector features by exploding horseshoe geometries,
     sampling terrain and sea level data, calculating consequences, and generating
     output files for both processed features and flooded area geometries.
 
