@@ -19,13 +19,17 @@ class TestHorseshoeExploder:
 
     def test_explode_horseshoe(self, horseshoe_feature):
         """Test exploding a horseshoe into multiple lines."""
-        featureIterator = FeatureIterator(iter([horseshoe_feature]), {})
+        schema = {"geometry": "LineString", "properties": {"id": "int"}}
+        featureIterator = FeatureIterator(iter([horseshoe_feature]), schema)
         result = list(horseshoe_exploder(featureIterator, max_profile_sample_dist=100.0))
         # Should create at least 2 profile lines
         assert len(result) >= 2
         for feature in result:
             assert feature["geometry"]["type"] == "LineString"
             assert len(feature["geometry"]["coordinates"]) == 2
+            assert "kotested" in feature["properties"]
+            assert feature["properties"]["kotested"] == "DHM"
+            assert "profile_index" in feature["properties"]
 
     def test_invalid_geometry_type(self):
         """Test that non-LineString geometries raise an error."""
@@ -34,7 +38,8 @@ class TestHorseshoeExploder:
             "geometry": {"type": "Point", "coordinates": [701000.0, 6152000.0]},
             "properties": {},
         }
-        featureIterator = FeatureIterator(iter([feature]), {})
+        schema = {"geometry": "Point", "properties": {}}
+        featureIterator = FeatureIterator(iter([feature]), schema)
         with pytest.raises(ValueError, match="Only LineString geometries are supported"):
             list(horseshoe_exploder(featureIterator, max_profile_sample_dist=100.0))
 
@@ -45,13 +50,15 @@ class TestHorseshoeExploder:
             "geometry": {"type": "LineString", "coordinates": [(701000.0, 6152000.0), (701100.0, 6152100.0)]},
             "properties": {},
         }
-        featureIterator = FeatureIterator(iter([feature]), {})
+        schema = {"geometry": "LineString", "properties": {}}
+        featureIterator = FeatureIterator(iter([feature]), schema)
         with pytest.raises(ValueError, match="exactly 4 coordinates"):
             list(horseshoe_exploder(featureIterator, max_profile_sample_dist=100.0))
 
     def test_invalid_distance_parameter(self, horseshoe_feature):
         """Test that invalid max_profile_sample_dist raises an error."""
-        featureIterator = FeatureIterator(iter([horseshoe_feature]), {})
+        schema = {"geometry": "LineString", "properties": {"id": "int"}}
+        featureIterator = FeatureIterator(iter([horseshoe_feature]), schema)
         with pytest.raises(ValueError, match="must be a number > 0"):
             list(horseshoe_exploder(featureIterator, max_profile_sample_dist=-1))
 

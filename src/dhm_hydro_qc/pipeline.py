@@ -24,7 +24,7 @@ def execute_pipeline(feature_source: FeatureIterator) -> None:
 
 
 def dhmlinje_pipeline(
-    dhmlinje_file: str, dtm_file: str, simsearise_file: str, output: str, output_flooded_areas: str
+    dhmlinje_file: str, dtm_file: str, simsearise_file: str, output: str, output_flooded_areas: str | None = None
 ) -> FeatureIterator:
     """Create a pipeline for processing DHM linje features.
 
@@ -38,18 +38,22 @@ def dhmlinje_pipeline(
         dtm_file: Path to DTM raster file for sampling terrain values.
         simsearise_file: Path to sim-searise raster file for sampling sea level values.
         output: Path to output vector file for processed features.
-        output_flooded_areas: Path to output vector file for flooded area geometries.
+        output_flooded_areas: Optional path to output vector file for flooded area geometries.
     Returns:
         FeatureIterator for the processed features.
     """
+    vectorize_flooded_areas = output_flooded_areas is not None
+
     pipeline = feature_reader(dhmlinje_file)
     pipeline = feature_sampler(dtm_file, pipeline, "dtm_values")
     pipeline = feature_sampler(simsearise_file, pipeline, "searise_values")
     pipeline = resulting_z_setter(pipeline)
     pipeline = ny_havkote_beregner(pipeline)
-    pipeline = konsekvens_beregner(pipeline, dtm_file, simsearise_file)
+    pipeline = konsekvens_beregner(pipeline, dtm_file, simsearise_file, vectorize_flooded_areas)
     pipeline = feature_writer(output, pipeline)
-    pipeline = feature_flooded_area_writer(output_flooded_areas, pipeline)
+    if vectorize_flooded_areas:
+        assert output_flooded_areas is not None  # Ensure mypy knows this is not None. Sigh.
+        pipeline = feature_flooded_area_writer(output_flooded_areas, pipeline)
     return pipeline
 
 
@@ -59,7 +63,7 @@ def dhmhestesko_pipeline(
     simsearise_file: str,
     max_profile_sample_dist: float,
     output: str,
-    output_flooded_areas: str,
+    output_flooded_areas: str | None = None,
 ) -> FeatureIterator:
     """Create a pipeline for processing DHM hestesko features.
 
@@ -74,17 +78,21 @@ def dhmhestesko_pipeline(
         simsearise_file: Path to sim-searise raster file for sampling sea level values.
         max_profile_sample_dist: Maximum distance between samples along the horse shoe profile.
         output: Path to output vector file for processed features.
-        output_flooded_areas: Path to output vector file for flooded area geometries.
+        output_flooded_areas: Optional path to output vector file for flooded area geometries.
     Returns:
         FeatureIterator for the processed features.
     """
+    vectorize_flooded_areas = output_flooded_areas is not None
+
     pipeline = feature_reader(dhmhestesko_file)
     pipeline = horseshoe_exploder(pipeline, max_profile_sample_dist)
     pipeline = feature_sampler(dtm_file, pipeline, "dtm_values")
     pipeline = feature_sampler(simsearise_file, pipeline, "searise_values")
     pipeline = resulting_z_setter(pipeline)
     pipeline = ny_havkote_beregner(pipeline)
-    pipeline = konsekvens_beregner(pipeline, dtm_file, simsearise_file)
+    pipeline = konsekvens_beregner(pipeline, dtm_file, simsearise_file, vectorize_flooded_areas)
     pipeline = feature_writer(output, pipeline)
-    pipeline = feature_flooded_area_writer(output_flooded_areas, pipeline)
+    if vectorize_flooded_areas:
+        assert output_flooded_areas is not None  # Ensure mypy knows this is not None
+        pipeline = feature_flooded_area_writer(output_flooded_areas, pipeline)
     return pipeline

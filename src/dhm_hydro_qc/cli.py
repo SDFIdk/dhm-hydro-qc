@@ -22,29 +22,31 @@ def cli() -> None:
 @click.argument("dtm-file", type=click.Path(exists=True, dir_okay=False))
 @click.argument("simsearise-file", type=click.Path(exists=True, dir_okay=False))
 @click.argument("output", type=click.Path(dir_okay=False))
-@click.argument("output-flooded-areas", type=click.Path(dir_okay=False))
+@click.argument("output-flooded-areas", type=click.Path(dir_okay=False), required=False)
 def dhmlinje(
     dhmlinje_file: str,
     dtm_file: str,
     simsearise_file: str,
     output: str,
-    output_flooded_areas: str,
+    output_flooded_areas: str | None = None,
 ) -> None:
     """Process DHMLinje features.
 
     Processes DHMLinje vector features by sampling terrain and sea level data,
     calculating consequences, and generating output files for both processed
-    features and flooded area geometries.
+    features and optionally flooded area geometries.
 
     \b
-    Example:
+    Examples:
+        dhm-hydro-qc dhmlinje input.fgb dtm.tif searise.tif output.fgb
         dhm-hydro-qc dhmlinje input.fgb dtm.tif searise.tif output.fgb flooded_areas.fgb
     """
     click.echo(f"Processing DHM linje features from: {dhmlinje_file}")
     pipeline = dhmlinje_pipeline(dhmlinje_file, dtm_file, simsearise_file, output, output_flooded_areas)
     execute_pipeline(pipeline)
     click.echo(f"✓ Results written to: {output}")
-    click.echo(f"✓ Flooded areas written to: {output_flooded_areas}")
+    if output_flooded_areas:
+        click.echo(f"✓ Flooded areas written to: {output_flooded_areas}")
 
 
 @cli.command()
@@ -52,7 +54,7 @@ def dhmlinje(
 @click.argument("dtm-file", type=click.Path(exists=True, dir_okay=False))
 @click.argument("simsearise-file", type=click.Path(exists=True, dir_okay=False))
 @click.argument("output", type=click.Path(dir_okay=False))
-@click.argument("output-flooded-areas", type=click.Path(dir_okay=False))
+@click.argument("output-flooded-areas", type=click.Path(dir_okay=False), required=False)
 @click.option(
     "--max-profile-sample-dist",
     type=float,
@@ -65,17 +67,18 @@ def dhmhestesko(
     dtm_file: str,
     simsearise_file: str,
     output: str,
-    output_flooded_areas: str,
     max_profile_sample_dist: float,
+    output_flooded_areas: str | None = None,
 ) -> None:
     """Process DHMHestesko (horseshoe) features.
 
     Processes DHMHestesko vector features by exploding horseshoe geometries,
     sampling terrain and sea level data, calculating consequences, and generating
-    output files for both processed features and flooded area geometries.
+    output files for both processed features and optionally flooded area geometries.
 
     \b
-    Example:
+    Examples:
+        dhm-hydro-qc dhmhestesko input.fgb dtm.tif searise.tif output.fgb
         dhm-hydro-qc dhmhestesko input.fgb dtm.tif searise.tif output.fgb flooded_areas.fgb
         dhm-hydro-qc dhmhestesko input.fgb dtm.tif searise.tif output.fgb flooded_areas.fgb \\
             --max-profile-sample-dist 1.0
@@ -92,7 +95,8 @@ def dhmhestesko(
     )
     execute_pipeline(pipeline)
     click.echo(f"✓ Results written to: {output}")
-    click.echo(f"✓ Flooded areas written to: {output_flooded_areas}")
+    if output_flooded_areas:
+        click.echo(f"✓ Flooded areas written to: {output_flooded_areas}")
 
 
 if __name__ == "__main__":

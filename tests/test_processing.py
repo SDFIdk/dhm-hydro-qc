@@ -112,8 +112,110 @@ class TestNyHavkoteBeregner:
         assert result["properties"]["havkote_1"] == 4.0
 
 
-class TestKonsekvensBergner:
+class TestKonsekvensBeregner:
     """Tests for konsekvens_beregner function."""
+
+    def test_vectorize_flooded_areas_false(self, temp_dtm_file, temp_simsearise_file):
+        """Test that flooded_area_geom is not added when vectorize_flooded_areas=False."""
+        feature = {
+            "type": "Feature",
+            "geometry": {"type": "LineString", "coordinates": [(700001.0, 6150050.0), (700099.0, 6150050.0)]},
+            "properties": {
+                "delta_havkote_0": 1.0,
+                "delta_havkote_1": 0.0,
+                "max_delta_havkote": 1.0,
+                "ny_havkote_0": 2.0,
+                "ny_havkote_1": 1.0,
+            },
+            "searise_values": np.ma.array([3.0, 1.0]),
+        }
+        schema = {
+            "geometry": "LineString",
+            "properties": {
+                "delta_havkote_0": "float",
+                "delta_havkote_1": "float",
+                "max_delta_havkote": "float",
+                "ny_havkote_0": "float",
+                "ny_havkote_1": "float",
+            },
+        }
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(
+            konsekvens_beregner(features, temp_dtm_file, temp_simsearise_file, vectorize_flooded_areas=False)
+        )[0]
+        # Should still calculate consequences
+        assert result["properties"]["affected_area_m2"] == 60 * 100
+        assert result["properties"]["affected_volume_m3"] == 40 * 100 * 1
+        # But should not add flooded_area_geom
+        assert "flooded_area_geom" not in result
+
+    def test_vectorize_flooded_areas_true(self, temp_dtm_file, temp_simsearise_file):
+        """Test that flooded_area_geom is added when vectorize_flooded_areas=True."""
+        feature = {
+            "type": "Feature",
+            "geometry": {"type": "LineString", "coordinates": [(700001.0, 6150050.0), (700099.0, 6150050.0)]},
+            "properties": {
+                "delta_havkote_0": 1.0,
+                "delta_havkote_1": 0.0,
+                "max_delta_havkote": 1.0,
+                "ny_havkote_0": 2.0,
+                "ny_havkote_1": 1.0,
+            },
+            "searise_values": np.ma.array([3.0, 1.0]),
+        }
+        schema = {
+            "geometry": "LineString",
+            "properties": {
+                "delta_havkote_0": "float",
+                "delta_havkote_1": "float",
+                "max_delta_havkote": "float",
+                "ny_havkote_0": "float",
+                "ny_havkote_1": "float",
+            },
+        }
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(konsekvens_beregner(features, temp_dtm_file, temp_simsearise_file, vectorize_flooded_areas=True))[
+            0
+        ]
+        # Should calculate consequences
+        assert result["properties"]["affected_area_m2"] == 60 * 100
+        assert result["properties"]["affected_volume_m3"] == 40 * 100 * 1
+        # And should add flooded_area_geom
+        assert "flooded_area_geom" in result
+        assert result["flooded_area_geom"] is not None
+        assert result["flooded_area_geom"]["type"] == "MultiPolygon"
+
+    def test_vectorize_flooded_areas_default(self, temp_dtm_file, temp_simsearise_file):
+        """Test that vectorize_flooded_areas defaults to False."""
+        feature = {
+            "type": "Feature",
+            "geometry": {"type": "LineString", "coordinates": [(700001.0, 6150050.0), (700099.0, 6150050.0)]},
+            "properties": {
+                "delta_havkote_0": 1.0,
+                "delta_havkote_1": 0.0,
+                "max_delta_havkote": 1.0,
+                "ny_havkote_0": 2.0,
+                "ny_havkote_1": 1.0,
+            },
+            "searise_values": np.ma.array([3.0, 1.0]),
+        }
+        schema = {
+            "geometry": "LineString",
+            "properties": {
+                "delta_havkote_0": "float",
+                "delta_havkote_1": "float",
+                "max_delta_havkote": "float",
+                "ny_havkote_0": "float",
+                "ny_havkote_1": "float",
+            },
+        }
+        features = FeatureIterator(iter([feature]), schema)
+        # Call without vectorize_flooded_areas parameter
+        result = list(konsekvens_beregner(features, temp_dtm_file, temp_simsearise_file))[0]
+        # Should calculate consequences
+        assert result["properties"]["affected_area_m2"] == 60 * 100
+        # But should not add flooded_area_geom
+        assert "flooded_area_geom" not in result
 
     def test_no_consequence_when_max_delta_zero(self, temp_dtm_file, temp_simsearise_file):
         """Test that no consequence is calculated when max_delta_havkote is 0."""
@@ -140,9 +242,12 @@ class TestKonsekvensBergner:
             },
         }
         features = FeatureIterator(iter([feature]), schema)
-        result = list(konsekvens_beregner(features, temp_dtm_file, temp_simsearise_file))[0]
+        result = list(
+            konsekvens_beregner(features, temp_dtm_file, temp_simsearise_file, vectorize_flooded_areas=False)
+        )[0]
         assert result["properties"]["affected_area_m2"] == 0.0
         assert result["properties"]["affected_volume_m3"] == 0.0
+        # flooded_area_geom is always set to None when max_delta_havkote <= 0
         assert result["flooded_area_geom"] is None
 
     def test_consequence_calculation_when_delta(self, temp_dtm_file, temp_simsearise_file):
@@ -170,7 +275,9 @@ class TestKonsekvensBergner:
             },
         }
         features = FeatureIterator(iter([feature]), schema)
-        result = list(konsekvens_beregner(features, temp_dtm_file, temp_simsearise_file))[0]
+        result = list(konsekvens_beregner(features, temp_dtm_file, temp_simsearise_file, vectorize_flooded_areas=True))[
+            0
+        ]
         assert result["properties"]["affected_area_m2"] == 60 * 100  # Top of dike is considered affected too
         assert result["properties"]["affected_volume_m3"] == 40 * 100 * 1
         assert result["flooded_area_geom"] is not None

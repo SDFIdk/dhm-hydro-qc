@@ -57,11 +57,26 @@ The tool provides two main commands for processing different DHM feature types:
 #### Process DHMLinje Features
 
 ```bash
-dhm-hydro-qc dhmlinje <dhmlinje-file> <dtm-file> <simsearise-file> <output> <output-flooded-areas>
+dhm-hydro-qc dhmlinje <dhmlinje-file> <dtm-file> <simsearise-file> <output> [output-flooded-areas]
 ```
 
-**Example:**
+**Arguments:**
+- `dhmlinje-file`: Path to input DHMLinje vector file
+- `dtm-file`: Path to DTM raster file
+- `simsearise-file`: Path to sim-searise raster file
+- `output`: Path to output vector file for processed features
+- `output-flooded-areas`: (Optional) Path to output vector file for flooded area geometries
+
+**Examples:**
 ```bash
+# Without flooded areas output
+dhm-hydro-qc dhmlinje \
+    input_linje.fgb \
+    dtm.tif \
+    searise.tif \
+    output_linje.fgb
+
+# With flooded areas output
 dhm-hydro-qc dhmlinje \
     input_linje.fgb \
     dtm.tif \
@@ -73,22 +88,37 @@ dhm-hydro-qc dhmlinje \
 #### Process DHMHestesko (Horseshoe) Features
 
 ```bash
-dhm-hydro-qc dhmhestesko <dhmhestesko-file> <dtm-file> <simsearise-file> <output> <output-flooded-areas>
+dhm-hydro-qc dhmhestesko <dhmhestesko-file> <dtm-file> <simsearise-file> <output> [output-flooded-areas] [OPTIONS]
 ```
 
-**Example:**
+**Arguments:**
+- `dhmhestesko-file`: Path to input DHMHestesko vector file
+- `dtm-file`: Path to DTM raster file
+- `simsearise-file`: Path to sim-searise raster file
+- `output`: Path to output vector file for processed features
+- `output-flooded-areas`: (Optional) Path to output vector file for flooded area geometries
+
+**Options:**
+- `--max-profile-sample-dist FLOAT`: Maximum distance between samples along the horseshoe profile (default: 0.2)
+
+**Examples:**
 ```bash
+# Without flooded areas output
+dhm-hydro-qc dhmhestesko \
+    input_hestesko.fgb \
+    dtm.tif \
+    searise.tif \
+    output_hestesko.fgb
+
+# With flooded areas output
 dhm-hydro-qc dhmhestesko \
     input_hestesko.fgb \
     dtm.tif \
     searise.tif \
     output_hestesko.fgb \
     flooded_areas_hestesko.fgb
-```
 
-You can also customize the sampling distance for horseshoe profiles:
-
-```bash
+# With custom sampling distance
 dhm-hydro-qc dhmhestesko \
     input_hestesko.fgb \
     dtm.tif \

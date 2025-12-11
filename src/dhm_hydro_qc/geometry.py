@@ -84,11 +84,19 @@ def horseshoe_exploder(feature_source: FeatureIterator, max_profile_sample_dist:
                     ],
                 }
                 line_feature["geometry"] = line_geometry
+                line_feature["properties"]["kotested"] = "DHM"  # Hack to make it work like DHMLinje
+                line_feature["properties"]["profile_index"] = i
                 yield line_feature
 
     # Generated geometries are LineString (not 3D LineString)
     updated_schema = feature_source.schema.copy()
     updated_schema["geometry"] = "LineString"
+    updated_schema["properties"].update(
+        {
+            "kotested": "str",
+            "profile_index": "int",
+        }
+    )
     return FeatureIterator(_generator(), updated_schema)
 
 

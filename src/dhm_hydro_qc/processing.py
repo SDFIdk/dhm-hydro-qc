@@ -86,7 +86,9 @@ def ny_havkote_beregner(feature_source: FeatureIterator) -> FeatureIterator:
     return FeatureIterator(_generator(), updated_schema)
 
 
-def konsekvens_beregner(feature_source: FeatureIterator, dtm_raster: str, searise_raster: str) -> FeatureIterator:
+def konsekvens_beregner(
+    feature_source: FeatureIterator, dtm_raster: str, searise_raster: str, vectorize_flooded_areas: bool = False
+) -> FeatureIterator:
     """Estimate area and volume consequences for features."""
 
     def _generator() -> Iterator[dict[str, Any]]:
@@ -133,15 +135,15 @@ def konsekvens_beregner(feature_source: FeatureIterator, dtm_raster: str, searis
                     (searise_array - np.maximum(dtm_array, new_havkote))[affected_cells] * cell_area
                 )
 
-                # Vectoriser affected area
-                flooded_area_geom = vectorize_raster(affected_cells, searise_array_transform)
-
                 # Tilføj konsekvens oplysninger til feature
                 f["properties"]["affected_area_m2"] = round(float(affected_area_m2), 2)
                 f["properties"]["affected_volume_m3"] = round(float(affected_volume_m3), 2)
 
-                # Rasteriser og tilføj til feature
-                f["flooded_area_geom"] = flooded_area_geom
+                if vectorize_flooded_areas:
+                    # Vektoriser affected area
+                    flooded_area_geom = vectorize_raster(affected_cells, searise_array_transform)
+                    # Rasteriser og tilføj til feature
+                    f["flooded_area_geom"] = flooded_area_geom
 
                 yield f
 
