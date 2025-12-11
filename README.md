@@ -2,49 +2,28 @@
 
 QC of Danish DHM hydro adjustment objects (DHMTilpasninger). This tool processes DHM linje and hestesko (horseshoe) features by calculating consequences of sea level changes with integrated progress tracking.
 
+The specification of the DHMTilpasninger is found in the GeoDK spec [here](https://www.geodanmark.nu/Spec6/HTML5/DK/Spec602DK-ALT%20UPLOAD/StartHer.htm#GEDS6-DK/3.9%20DHM%20TILPASNINGSLAG.htm?TocPath=3.9%2520DHMTilpasningslag%257C_____0).
+
 ## Installation
 
-### Using Micromamba/Mamba/Conda/Miniconda (Recommended)
+### Using Conda/Miniconda/Micromamba/Mamba (Recommended)
 
-If you are using `conda` or `miniconda` this recipe will work as well when replacing `micromamba` for either `conda` or `miniconda`.
+This recipe works for `conda`, `miniconda`, `mamba` or `micromamba`. Just replace the executable `conda` below with whatever you are using.
 
-1. **Install micromamba** (if not already installed):
-   ```bash
-   curl -Ls https://micro.mamba.pm/install.sh | bash
-   ```
+1. **Install package manager** (if not already installed):
+
+   See installation instructions for [conda/miniconda](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html)
+   or [mamba/micromamba](https://mamba.readthedocs.io/en/latest/installation/mamba-installation.html)
 
 2. **Create the environment**:
    ```bash
-   # For users
-   micromamba env create -f environment.yml
-
-   # For developers
-   micromamba env create -f environment-dev.yml
+   conda env create -f environment.yml
    ```
 
 3. **Activate the environment**:
    ```bash
-   # For users
-   micromamba activate dhm-hydro-qc
-
-   # For developers
-   micromamba activate dhm-hydro-qc-dev
+   conda activate dhm-hydro-qc
    ```
-
-4. **Install pre-commit hooks** (developers only):
-   ```bash
-   pre-commit install
-   ```
-
-### Using Make (Convenience)
-
-```bash
-# For users
-make install
-
-# For developers
-make install-dev
-```
 
 ## Usage
 
@@ -52,7 +31,7 @@ After installation and environment activation, the `dhm-hydro-qc` command-line t
 
 ### Commands
 
-The tool provides two main commands for processing different DHM feature types:
+The tool provides two main commands for processing different DHMTilpasning feature types:
 
 #### Process DHMLinje Features
 
@@ -154,6 +133,39 @@ dhm-hydro-qc dhmhestesko --help
 ```
 
 ## Development
+
+### Installation
+
+1. **Install package manager** (if not already installed):
+
+   See installation instructions for [conda/miniconda](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html)
+   or [mamba/micromamba](https://mamba.readthedocs.io/en/latest/installation/mamba-installation.html)
+
+2. **Create the environment**:
+   ```bash
+   conda env create -f environment-dev.yml
+   ```
+
+3. **Activate the environment**:
+   ```bash
+   conda activate dhm-hydro-qc-dev
+   ```
+
+4. **Install pre-commit hooks**:
+   ```bash
+   pre-commit install
+   ```
+
+
+### Install using Make (Convenience)
+
+```bash
+# For users
+make install
+
+# For developers
+make install-dev
+```
 
 ### Running Tests
 
