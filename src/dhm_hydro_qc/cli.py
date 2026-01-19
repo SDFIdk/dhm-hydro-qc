@@ -36,10 +36,13 @@ def dhmlinje(
     calculating consequences, and generating output files for both processed
     features and optionally flooded area geometries.
 
+    Output format is determined by file extension (.fgb, .gpkg, or .shp).
+
     \b
     Examples:
         dhm-hydro-qc dhmlinje input.fgb dtm.tif searise.tif output.fgb
-        dhm-hydro-qc dhmlinje input.fgb dtm.tif searise.tif output.fgb flooded_areas.fgb
+        dhm-hydro-qc dhmlinje input.fgb dtm.tif searise.tif output.gpkg flooded_areas.gpkg
+        dhm-hydro-qc dhmlinje input.fgb dtm.tif searise.tif output.shp flooded_areas.shp
     """
     click.echo(f"Processing DHM linje features from: {dhmlinje_file}")
     pipeline = dhmlinje_pipeline(dhmlinje_file, dtm_file, simsearise_file, output, output_flooded_areas)
@@ -76,11 +79,13 @@ def dhmhestesko(
     sampling terrain and sea level data, calculating consequences, and generating
     output files for both processed features and optionally flooded area geometries.
 
+    Output format is determined by file extension (.fgb, .gpkg, or .shp).
+
     \b
     Examples:
         dhm-hydro-qc dhmhestesko input.fgb dtm.tif searise.tif output.fgb
-        dhm-hydro-qc dhmhestesko input.fgb dtm.tif searise.tif output.fgb flooded_areas.fgb
-        dhm-hydro-qc dhmhestesko input.fgb dtm.tif searise.tif output.fgb flooded_areas.fgb \\
+        dhm-hydro-qc dhmhestesko input.fgb dtm.tif searise.tif output.gpkg flooded_areas.gpkg
+        dhm-hydro-qc dhmhestesko input.fgb dtm.tif searise.tif output.shp flooded_areas.shp \\
             --max-profile-sample-dist 1.0
     """
     click.echo(f"Processing DHM hestesko features from: {dhmhestesko_file}")

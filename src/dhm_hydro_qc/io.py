@@ -76,7 +76,9 @@ def feature_writer(file_path: str, feature_source: FeatureIterator) -> FeatureIt
     """Write vector features with properties to a file using fiona. Returns the same features."""
 
     def _generator() -> Iterator[dict[str, Any]]:
-        with fiona.open(file_path, "w", driver="FlatGeobuf", crs="epsg:25832", schema=feature_source.schema) as dst:
+        with fiona.open(
+            file_path, "w", driver=_select_driver(file_path), crs="epsg:25832", schema=feature_source.schema
+        ) as dst:
             for feature in feature_source:
                 dst.write(feature)
                 yield feature
@@ -91,7 +93,9 @@ def feature_flooded_area_writer(file_path: str, feature_source: FeatureIterator)
     flooded_schema["geometry"] = "MultiPolygon"
 
     def _generator() -> Iterator[dict[str, Any]]:
-        with fiona.open(file_path, "w", driver="FlatGeobuf", crs="epsg:25832", schema=flooded_schema) as dst:
+        with fiona.open(
+            file_path, "w", driver=_select_driver(file_path), crs="epsg:25832", schema=flooded_schema
+        ) as dst:
             for feature in feature_source:
                 if feature["flooded_area_geom"]:
                     # replace geometry with flooded_area_geom for vectorized output
@@ -101,3 +105,15 @@ def feature_flooded_area_writer(file_path: str, feature_source: FeatureIterator)
                 yield feature
 
     return FeatureIterator(_generator(), feature_source.schema)  # original schema
+
+
+def _select_driver(file_path: str) -> str:
+    """Select fiona driver based on file extension."""
+    if file_path.endswith(".gpkg"):
+        return "GPKG"
+    elif file_path.endswith(".shp"):
+        return "ESRI Shapefile"
+    elif file_path.endswith(".fgb"):
+        return "FlatGeobuf"
+    else:
+        raise ValueError(f"Unsupported file extension for {file_path}")

@@ -43,25 +43,33 @@ dhm-hydro-qc dhmlinje <dhmlinje-file> <dtm-file> <simsearise-file> <output> [out
 - `dhmlinje-file`: Path to input DHMLinje vector file
 - `dtm-file`: Path to DTM raster file
 - `simsearise-file`: Path to sim-searise raster file
-- `output`: Path to output vector file for processed features
-- `output-flooded-areas`: (Optional) Path to output vector file for flooded area geometries
+- `output`: Path to output vector file for processed features (format determined by extension: .fgb, .gpkg, or .shp)
+- `output-flooded-areas`: (Optional) Path to output vector file for flooded area geometries (format determined by extension)
 
 **Examples:**
 ```bash
-# Without flooded areas output
+# Without flooded areas output (FlatGeobuf format)
 dhm-hydro-qc dhmlinje \
     input_linje.fgb \
     dtm.tif \
     searise.tif \
     output_linje.fgb
 
-# With flooded areas output
+# With flooded areas output (GeoPackage format)
 dhm-hydro-qc dhmlinje \
     input_linje.fgb \
     dtm.tif \
     searise.tif \
-    output_linje.fgb \
-    flooded_areas_linje.fgb
+    output_linje.gpkg \
+    flooded_areas_linje.gpkg
+
+# Using Shapefile format
+dhm-hydro-qc dhmlinje \
+    input_linje.fgb \
+    dtm.tif \
+    searise.tif \
+    output_linje.shp \
+    flooded_areas_linje.shp
 ```
 
 #### Process DHMHestesko (Horseshoe) Features
@@ -74,36 +82,36 @@ dhm-hydro-qc dhmhestesko <dhmhestesko-file> <dtm-file> <simsearise-file> <output
 - `dhmhestesko-file`: Path to input DHMHestesko vector file
 - `dtm-file`: Path to DTM raster file
 - `simsearise-file`: Path to sim-searise raster file
-- `output`: Path to output vector file for processed features
-- `output-flooded-areas`: (Optional) Path to output vector file for flooded area geometries
+- `output`: Path to output vector file for processed features (format determined by extension: .fgb, .gpkg, or .shp)
+- `output-flooded-areas`: (Optional) Path to output vector file for flooded area geometries (format determined by extension)
 
 **Options:**
 - `--max-profile-sample-dist FLOAT`: Maximum distance between samples along the horseshoe profile (default: 0.2)
 
 **Examples:**
 ```bash
-# Without flooded areas output
+# Without flooded areas output (FlatGeobuf format)
 dhm-hydro-qc dhmhestesko \
     input_hestesko.fgb \
     dtm.tif \
     searise.tif \
     output_hestesko.fgb
 
-# With flooded areas output
+# With flooded areas output (GeoPackage format)
 dhm-hydro-qc dhmhestesko \
     input_hestesko.fgb \
     dtm.tif \
     searise.tif \
-    output_hestesko.fgb \
-    flooded_areas_hestesko.fgb
+    output_hestesko.gpkg \
+    flooded_areas_hestesko.gpkg
 
-# With custom sampling distance
+# With custom sampling distance (Shapefile format)
 dhm-hydro-qc dhmhestesko \
     input_hestesko.fgb \
     dtm.tif \
     searise.tif \
-    output_hestesko.fgb \
-    flooded_areas_hestesko.fgb \
+    output_hestesko.shp \
+    flooded_areas_hestesko.shp \
     --max-profile-sample-dist 1.0
 ```
 
@@ -112,8 +120,8 @@ dhm-hydro-qc dhmhestesko \
 - **dhmlinje-file / dhmhestesko-file**: Input vector file (e.g., FlatGeobuf)
 - **dtm-file**: Digital Terrain Model (DTM) raster file. Must have at least same bbox as input vector.
 - **simsearise-file**: Simulated sea level rise raster file. Must have at least same bbox as input vector.
-- **output**: Output file for processed features. For now always FlatGeobuf
-- **output-flooded-areas**: Output file for flooded area geometries. For now always FlatGeobuf
+- **output**: Output file for processed features. Supported formats: FlatGeobuf (.fgb), GeoPackage (.gpkg), Shapefile (.shp)
+- **output-flooded-areas**: Output file for flooded area geometries. Supported formats: FlatGeobuf (.fgb), GeoPackage (.gpkg), Shapefile (.shp)
 
 ### Options
 

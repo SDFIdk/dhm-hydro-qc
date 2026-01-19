@@ -8,6 +8,7 @@ import pytest
 
 from dhm_hydro_qc.io import (
     FeatureIterator,
+    _select_driver,
     feature_flooded_area_writer,
     feature_reader,
     feature_sampler,
@@ -237,3 +238,232 @@ class TestFeatureFloodedAreaWriter:
         with fiona.open(str(output_file)) as src:
             written_features = list(src)
             assert len(written_features) == 0
+
+
+class TestSelectDriver:
+    """Tests for _select_driver function."""
+
+    def test_select_gpkg_driver(self):
+        """Test that GPKG driver is selected for .gpkg files."""
+        assert _select_driver("output.gpkg") == "GPKG"
+        assert _select_driver("/path/to/output.gpkg") == "GPKG"
+
+    def test_select_shapefile_driver(self):
+        """Test that ESRI Shapefile driver is selected for .shp files."""
+        assert _select_driver("output.shp") == "ESRI Shapefile"
+        assert _select_driver("/path/to/output.shp") == "ESRI Shapefile"
+
+    def test_select_flatgeobuf_driver(self):
+        """Test that FlatGeobuf driver is selected for .fgb files."""
+        assert _select_driver("output.fgb") == "FlatGeobuf"
+        assert _select_driver("/path/to/output.fgb") == "FlatGeobuf"
+
+    def test_unsupported_extension_raises_error(self):
+        """Test that unsupported file extensions raise an error."""
+        with pytest.raises(ValueError, match="Unsupported file extension"):
+            _select_driver("output.geojson")
+        with pytest.raises(ValueError, match="Unsupported file extension"):
+            _select_driver("output.txt")
+        with pytest.raises(ValueError, match="Unsupported file extension"):
+            _select_driver("output")
+
+
+class TestFeatureWriterOutputFormats:
+    """Tests for feature_writer with different output formats."""
+
+    def test_write_features_to_gpkg(self, tmp_path, sample_feature, temp_dhmlinje_file):
+        """Test writing features to GeoPackage format."""
+        output_file = tmp_path / "output.gpkg"
+        feature = sample_feature.copy()
+        feature["properties"].update(
+            {
+                "terraen_0": 1.0,
+                "terraen_1": 2.0,
+                "havkote_0": 1.5,
+                "havkote_1": 2.5,
+            }
+        )
+        # Create a FeatureIterator with proper schema
+        with fiona.open(temp_dhmlinje_file, "r") as src:
+            schema = src.schema.copy()
+            schema["properties"].update(
+                {
+                    "terraen_0": "float:6.2",
+                    "terraen_1": "float:6.2",
+                    "havkote_0": "float:6.2",
+                    "havkote_1": "float:6.2",
+                }
+            )
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(feature_writer(str(output_file), features))
+        assert len(result) == 1
+        assert output_file.exists()
+
+        # Verify written data
+        with fiona.open(str(output_file)) as src:
+            assert src.driver == "GPKG"
+            written_features = list(src)
+            assert len(written_features) == 1
+
+    def test_write_features_to_shapefile(self, tmp_path, sample_feature, temp_dhmlinje_file):
+        """Test writing features to Shapefile format."""
+        output_file = tmp_path / "output.shp"
+        feature = sample_feature.copy()
+        feature["properties"].update(
+            {
+                "terraen_0": 1.0,
+                "terraen_1": 2.0,
+                "havkote_0": 1.5,
+                "havkote_1": 2.5,
+            }
+        )
+        # Create a FeatureIterator with proper schema
+        with fiona.open(temp_dhmlinje_file, "r") as src:
+            schema = src.schema.copy()
+            schema["properties"].update(
+                {
+                    "terraen_0": "float:6.2",
+                    "terraen_1": "float:6.2",
+                    "havkote_0": "float:6.2",
+                    "havkote_1": "float:6.2",
+                }
+            )
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(feature_writer(str(output_file), features))
+        assert len(result) == 1
+        assert output_file.exists()
+
+        # Verify written data
+        with fiona.open(str(output_file)) as src:
+            assert src.driver == "ESRI Shapefile"
+            written_features = list(src)
+            assert len(written_features) == 1
+
+    def test_write_features_to_fgb(self, tmp_path, sample_feature, temp_dhmlinje_file):
+        """Test writing features to FlatGeobuf format."""
+        output_file = tmp_path / "output.fgb"
+        feature = sample_feature.copy()
+        feature["properties"].update(
+            {
+                "terraen_0": 1.0,
+                "terraen_1": 2.0,
+                "havkote_0": 1.5,
+                "havkote_1": 2.5,
+            }
+        )
+        # Create a FeatureIterator with proper schema
+        with fiona.open(temp_dhmlinje_file, "r") as src:
+            schema = src.schema.copy()
+            schema["properties"].update(
+                {
+                    "terraen_0": "float:6.2",
+                    "terraen_1": "float:6.2",
+                    "havkote_0": "float:6.2",
+                    "havkote_1": "float:6.2",
+                }
+            )
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(feature_writer(str(output_file), features))
+        assert len(result) == 1
+        assert output_file.exists()
+
+        # Verify written data
+        with fiona.open(str(output_file)) as src:
+            assert src.driver == "FlatGeobuf"
+            written_features = list(src)
+            assert len(written_features) == 1
+
+
+class TestFeatureFloodedAreaWriterOutputFormats:
+    """Tests for feature_flooded_area_writer with different output formats."""
+
+    def test_write_flooded_areas_to_gpkg(self, tmp_path, sample_feature, temp_dhmlinje_file):
+        """Test writing flooded areas to GeoPackage format."""
+        output_file = tmp_path / "flooded_areas.gpkg"
+        feature = sample_feature.copy()
+        feature["properties"].update(
+            {
+                "terraen_0": 1.0,
+                "terraen_1": 2.0,
+            }
+        )
+        feature["flooded_area_geom"] = {
+            "type": "MultiPolygon",
+            "coordinates": [
+                [
+                    [
+                        (701000.0, 6152000.0),
+                        (701100.0, 6152000.0),
+                        (701100.0, 6152100.0),
+                        (701000.0, 6152100.0),
+                        (701000.0, 6152000.0),
+                    ]
+                ]
+            ],
+        }
+        # Create a FeatureIterator with proper schema
+        with fiona.open(temp_dhmlinje_file, "r") as src:
+            schema = src.schema.copy()
+            schema["properties"].update(
+                {
+                    "terraen_0": "float:6.2",
+                    "terraen_1": "float:6.2",
+                }
+            )
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(feature_flooded_area_writer(str(output_file), features))
+        assert len(result) == 1
+        assert output_file.exists()
+
+        # Verify written data
+        with fiona.open(str(output_file)) as src:
+            assert src.driver == "GPKG"
+            written_features = list(src)
+            assert len(written_features) == 1
+            assert written_features[0]["geometry"]["type"] == "MultiPolygon"
+
+    def test_write_flooded_areas_to_shapefile(self, tmp_path, sample_feature, temp_dhmlinje_file):
+        """Test writing flooded areas to Shapefile format."""
+        output_file = tmp_path / "flooded_areas.shp"
+        feature = sample_feature.copy()
+        feature["properties"].update(
+            {
+                "terraen_0": 1.0,
+                "terraen_1": 2.0,
+            }
+        )
+        feature["flooded_area_geom"] = {
+            "type": "MultiPolygon",
+            "coordinates": [
+                [
+                    [
+                        (701000.0, 6152000.0),
+                        (701100.0, 6152000.0),
+                        (701100.0, 6152100.0),
+                        (701000.0, 6152100.0),
+                        (701000.0, 6152000.0),
+                    ]
+                ]
+            ],
+        }
+        # Create a FeatureIterator with proper schema
+        with fiona.open(temp_dhmlinje_file, "r") as src:
+            schema = src.schema.copy()
+            schema["properties"].update(
+                {
+                    "terraen_0": "float:6.2",
+                    "terraen_1": "float:6.2",
+                }
+            )
+        features = FeatureIterator(iter([feature]), schema)
+        result = list(feature_flooded_area_writer(str(output_file), features))
+        assert len(result) == 1
+        assert output_file.exists()
+
+        # Verify written data
+        with fiona.open(str(output_file)) as src:
+            assert src.driver == "ESRI Shapefile"
+            written_features = list(src)
+            assert len(written_features) == 1
+            # Shapefiles may convert single-polygon MultiPolygons to Polygons
+            assert written_features[0]["geometry"]["type"] in ["Polygon", "MultiPolygon"]
